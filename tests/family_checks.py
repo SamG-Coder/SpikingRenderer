@@ -21,6 +21,8 @@ from family_sample import header, read, sample
 from generator import budget, LIMIT
 from generator_chat import marker_rows, protect
 from parent_vq import allocation, butterfly, MARKERS, members, overhead, pack
+from layer_budget import choose
+from layer_fit import Scales, straight, unpack
 from spike_update import emit, routing, Factors, read_features
 
 
@@ -57,12 +59,48 @@ class Family(unittest.TestCase):
             v = rng.integers(0, 1 << bits, size=8*31)
             raw = pack(v, bits)
             self.assertEqual(len(raw), bits*31)
+            self.assertTrue(np.array_equal(unpack(raw, bits, 'cpu').numpy(), v))
             word = int.from_bytes(raw, 'little')
             self.assertEqual(list(v), [(word >> (i*bits)) & ((1 << bits)-1) for i in range(len(v))])
         with self.assertRaises(ValueError):
             pack([0, 1, 2, 3, 4, 5, 6, 8], 3)
         w = torch.arange(-256, 256, dtype=torch.float32).reshape(2, 256)
         self.assertTrue(torch.equal(butterfly(butterfly(w)), w*128))
+
+    def test_shift_budget(self):
+        candidates = {
+            'early': dict(bits=12, protected=True, trial_loss=.1, relative_output_mse=.2),
+            'cheap': dict(bits=12, trial_loss=.21, relative_output_mse=.2),
+            'costly': dict(bits=12, trial_loss=.3, relative_output_mse=.1),
+            'medium': dict(bits=12, trial_loss=.18, relative_output_mse=.1),
+            'unchanged': dict(bits=14, relative_output_mse=.1),
+        }
+        self.assertEqual(choose(candidates), {'early': 14, 'cheap': 11, 'medium': 11})
+        candidates.pop('cheap')
+        candidates.pop('medium')
+        with self.assertRaises(ValueError):
+            choose(candidates)
+
+    def test_signed_zero(self):
+        x = torch.tensor([-0., .0, -.01, .1], requires_grad=True)
+        y = straight(x, torch.bfloat16)
+        self.assertTrue(torch.equal(y.view(torch.int32), x.bfloat16().float().view(torch.int32)))
+        y.sum().backward()
+        torch.testing.assert_close(x.grad, torch.ones_like(x))
+
+    def test_scale_gradients(self):
+        layer = Scales(torch.tensor([.2, .4]), torch.tensor([1., -.5, 2.]))
+        weight = torch.arange(1., 7.).view(2, 3)
+        with torch.no_grad():
+            layer.delta.copy_(torch.tensor([.03, -.02, .1, -.25, 0.]))
+        result = layer(weight)
+        row, col = (layer.initial*layer.delta.exp()).half().float().split([2, 3])
+        expected = ((weight*col)*row[:, None]).bfloat16().float()
+        self.assertTrue(torch.equal(result, expected))
+        self.assertTrue(torch.equal(layer.values().sign(), layer.initial.sign()))
+        result.square().sum().backward()
+        self.assertTrue(torch.isfinite(layer.delta.grad).all())
+        self.assertTrue((layer.delta.grad.abs() > 0).all())
 
     def test_parent_budget(self):
         rows = np.arange(1, 151937)

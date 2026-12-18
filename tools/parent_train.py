@@ -130,13 +130,14 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--dir', type=Path, default=Path('out/parent'))
     p.add_argument('--steps', type=int, default=512)
+    p.add_argument('--teacher-cache', type=Path, help='Reuse a prior run’s teacher states with --stage train')
     p.add_argument('--stage', choices=['all', 'cache', 'train'], default='all')
     p.add_argument('--methods', nargs='+', choices=['direct', 'spike', 'vectors'], default=['spike', 'direct', 'vectors'])
     a = p.parse_args()
     if a.stage in ('all', 'cache'):
         cache(a.dir, a.steps)
     if a.stage in ('all', 'train'):
-        data = torch.load(a.dir/'teacher.pt', weights_only=True, mmap=True)
+        data = torch.load(a.teacher_cache or a.dir/'teacher.pt', weights_only=True, mmap=True)
         if data['steps'] != a.steps:
             p.error('Cache step count differs')
         net = teacher()

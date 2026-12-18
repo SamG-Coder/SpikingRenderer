@@ -10,6 +10,8 @@ SpikingRenderer is a C++ and CUDA experiment in compressing Qwen weights with sp
 
 The 299,999,934-byte reconstruction of Qwen2.5-1.5B-Instruct with spike-generated corrections matched **45.699%** of the original parent's next-token choices. Conventional vector quantization alone reached 0.185% in this setup. Tuning its biases and normalization values reached 31.069%. A matched control storing low-rank corrections reached 45.795%, with no clear advantage for either correction method. All compressed 1.5B variants failed to finish any of the 24 chat prompts. The earlier 0.5B student remains closer to the parent under 300 MB.
 
+A [follow-up with layer-by-layer calibration](LAYERS.md) raised agreement to **48.214%** at the same archive size. Reallocating precision alone reduced agreement. Fitting existing scale values to the original block outputs accounted for the improvement. The stored control reached 48.157% and both models still failed the chat termination check.
+
 ## Generating corrections from spikes
 
 [Experiment and recovery instructions](GENERATOR.md) · [Budget comparison](docs/results/generator/budget.svg) · [Scores](docs/results/generator/scores.json) · [Chat marker results](docs/results/generator/chat.json)

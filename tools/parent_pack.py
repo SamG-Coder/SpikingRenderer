@@ -44,7 +44,12 @@ def pack(root, method, exe):
     names = members(method)
     command = [exe.resolve(), 'recover', '--mode', 'parent']
     if method in ('base', 'pure'):
-        check_base(folder)
+        if (folder/'plan.json').is_file():
+            # Layer experiments verify all tensor hashes before writing the plan.
+            if digest(path) != json.loads((folder/'plan.json').read_text())['decoded_sha256']:
+                raise ValueError('Changed layer experiment base')
+        else:
+            check_base(folder)
     else:
         log = json.loads((folder/'training.json').read_text())
         if log['base_sha256'] != digest(base/'parent.safetensors') or log['method'] != method:

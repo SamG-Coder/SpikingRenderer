@@ -12,7 +12,9 @@ from parent_vq import LIMIT, members
 from transfer_report import test_data, read
 
 
-def audit(root, source):
+def audit(root, source, candidates=None):
+    if candidates is None:
+        candidates = {m: (location(root, m), m) for m in METHODS}
     scores = read(root/'scores.json')
     tokens, _, hashes = test_data(source)
     if hashes != scores['input_sha256']:
@@ -45,20 +47,22 @@ def audit(root, source):
         ids, counts = np.unique(picks, return_counts=True)
         report[name] = dict(**totals, distinct_tokens=len(ids), most_frequent_id=int(ids[counts.argmax()]),
                             most_frequent_count=int(counts.max()), picks_sha256=data['picks_sha256'])
-        if name in METHODS:
-            checkpoint = location(root, name)
+        if name in candidates:
+            checkpoint, mode = candidates[name]
             archive = checkpoint.with_suffix('.zip')
             if (digest(checkpoint) != info['decoded_sha256'] or digest(archive) != info['zip_sha256']
                     or not archive.stat().st_size == info['zip_bytes'] < LIMIT):
                 raise ValueError('Checkpoint or size changed for '+name)
             with zipfile.ZipFile(archive) as z:
-                if (sorted(z.namelist()) != sorted(members(name)) or z.testzip() is not None
+                if (sorted(z.namelist()) != sorted(members(mode)) or z.testzip() is not None
                         or any(i.compress_type != zipfile.ZIP_STORED for i in z.infolist())
                         or {i.filename: i.file_size for i in z.infolist()} != info['files']):
                     raise ValueError('Bad archive contents for '+name)
             if int(np.ceil(.98*actual.size))-totals['parent_matches'] != model['shortfall_98']:
                 raise ValueError('Incorrect shortfall for '+name)
         print(name, totals, flush=True)
+    if not set(candidates).issubset(report):
+        raise ValueError('Missing model scores')
     (root/'audit.json').write_text(json.dumps(report, indent=2)+'\n')
 
 
