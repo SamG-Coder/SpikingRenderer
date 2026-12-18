@@ -21,14 +21,14 @@ from transfer_report import read
 MODE = 'rate-kl-adapter'
 TRIALS = ('text', *CONTROLS, *MANIFEST)
 TOP_WEIGHT = .12
-RANKS = {'spike': 88, 'direct': 44, 'wide': 352, 'blend': 88}
+RANKS = {'spike': 88, 'direct': 44, 'wide': 352, 'blend': 88, 'half_lr': 352}
 
 
 def check_size(method, base_bytes, adapter_bytes, archive_bytes):
     # The ZIP entry for adapter.bin adds 98 bytes of headers and directory.
     if archive_bytes != base_bytes + adapter_bytes + 98:
         raise ValueError('Unexpected archive overhead')
-    if method != 'wide' and archive_bytes >= LIMIT:
+    if method not in ('wide', 'half_lr') and archive_bytes >= LIMIT:
         raise ValueError('Matched archive exceeds budget')
 
 
@@ -141,7 +141,9 @@ def train(root, states, size, method, train_tokens, val):
     torch.manual_seed(17)
     generator = method != 'direct'
     readout = Readouts(RANKS[method], read_features(source/'spikes.bin') if generator else None)
-    readout.lr = .0006*(4/88)**.5
+    # The original sweep held the LR fixed. The renderer control changes
+    # only the correction step size for the 4x rank model.
+    readout.lr = .0006*(4/88)**.5 * (.5 if method == 'half_lr' else 1.)
     print('Training', size, method, flush=True)
     fit(config, 'rate', None, student, train_tokens.view(STEPS, 2, -1), validation, target.objective, readout)
     report = read(folder/'rate-train.json')

@@ -69,6 +69,7 @@ class DonorTests(unittest.TestCase):
     def test_budget_and_capacity(self):
         check_size('spike', 284851334, 15139696, 299991128)
         check_size('wide', 284851334, 60556144, 345407576)
+        check_size('half_lr', 284851334, 60556144, 345407576)
         with self.assertRaises(ValueError):
             check_size('spike', 284851334, 60556144, 345407576)
         with self.assertRaises(ValueError):

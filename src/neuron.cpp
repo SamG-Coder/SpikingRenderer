@@ -600,7 +600,7 @@ void restore(Source& src,const Matrices& all,const std::vector<Book>& books,
 namespace {
 // Recreate the channel features from the decoded base, including its
 // quantization error. Sample both axes so that neither factor is transmitted.
-std::vector<u32> channelKeys(const Options& o,const Source& src,const Tensor& t) {
+std::vector<u32> channelKeys(const Options& o,const Source& src,const Tensor& t,std::vector<half>* positions=nullptr) {
     const u32 cols=t.columns,rows=t.count/cols;
     require(rows>=128 && rows<=16384 && cols>=128 && cols<=16384 &&
             rows%32==0 && cols%32==0,"Invalid spike feature shape");
@@ -614,7 +614,7 @@ std::vector<u32> channelKeys(const Options& o,const Source& src,const Tensor& t)
         samples.bf16[i*chunk+j]=matrix[i*cols+c[j]];
     for(u32 i=0;i<cols;++i) for(u32 j=0;j<chunk;++j)
         samples.bf16[(rows+i)*chunk+j]=matrix[r[j]*cols+i];
-    return spikeKeys(o,samples);
+    return spikeKeys(o,samples,positions);
 }
 
 void readout(const u32* keys,const float* synapses,float* factor,u32 channels,u32 rank,bool transpose) {
@@ -634,14 +634,20 @@ void readout(const u32* keys,const float* synapses,float* factor,u32 channels,u3
 
 void exportSpikes(const Options& o,const Source& src) {
     std::ofstream f(o.dir+"/spikes.bin",std::ios::binary);
+    // The readout samples the two channel axes independently of the rate cloud.
+    // Store positions in the same record order as the keys, rows before columns.
+    std::ofstream cloud(o.dir+"/channels.fp16",std::ios::binary);
     for(auto& t:src.tensors) if(t.columns && (t.name.find(".mlp.down_proj.weight")!=std::string::npos ||
             t.name.find(".self_attn.o_proj.weight")!=std::string::npos ||
             t.name.find(".self_attn.v_proj.weight")!=std::string::npos)) {
-        auto codes=channelKeys(o,src,t);
+        std::vector<half> positions;
+        auto codes=channelKeys(o,src,t,&positions);
+        cloud.write(reinterpret_cast<const char*>(positions.data()),positions.size()*sizeof(half));
         put(f,t.first);put(f,u32(codes.size()));put(f,checksum(codes.data(),codes.size()*4));
         f.write(reinterpret_cast<const char*>(codes.data()),codes.size()*4);
     }
-    f.close();require(bool(f),"Cannot export training features");
+    cloud.close();f.close();
+    require(bool(f) && bool(cloud),"Cannot export training features");
 }
 
 // Apply the optional low-rank update after decoding and verifying all XOR

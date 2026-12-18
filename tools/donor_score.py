@@ -23,6 +23,7 @@ CHILDREN = ['base', *['spike_'+s for s in TRIALS], 'direct_14', 'direct_32', 'wi
 
 
 BLENDS = ['blend_14', 'blend_32']
+RENDER_CONTROLS = ['half_lr_14', 'half_lr_32']
 
 
 def archive(folder):
@@ -30,7 +31,7 @@ def archive(folder):
     path = folder/(mode+'.zip')
     info = read(folder/(mode+'.verify.json'))
     if (digest(path) != info['zip_sha256'] or path.stat().st_size != info['zip_bytes']
-            or (not folder.name.startswith('wide_') and info['zip_bytes'] >= LIMIT)
+            or (not folder.name.startswith(('wide_', 'half_lr_')) and info['zip_bytes'] >= LIMIT)
             or info['mode'] != mode):
         raise ValueError('Changed archive '+str(path))
     with zipfile.ZipFile(path) as z:
@@ -86,7 +87,7 @@ if __name__ == '__main__':
     p.add_argument('--dir', type=Path, default=Path('out/donors'))
     p.add_argument('--source', type=Path, default=Path('out/rate'))
     p.add_argument('--exe', type=Path, default=Path('build/SpikingRenderer.exe'))
-    p.add_argument('--names', nargs='+', choices=CHILDREN+BLENDS, default=CHILDREN)
+    p.add_argument('--names', nargs='+', choices=CHILDREN+BLENDS+RENDER_CONTROLS, default=CHILDREN)
     a = p.parse_args()
     test, _, hashes = test_data(a.source)
     val = windows('validation', 64, seed=287)

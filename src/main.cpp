@@ -235,6 +235,7 @@ static void recover(const Options& o) {
     std::cout<<"Recovered "<<data.bf16.size()<<" BF16 entries into "<<path<<std::endl;
 }
 static void present(const Options& o) {
+    if (o.pass) return drawDebug(o);
     auto path=o.dir+"/xyz.fp16";
     auto bytes=fs::file_size(path);
     require(bytes>0 && bytes%(xyz*sizeof(half))==0 && bytes/(xyz*sizeof(half))<=INT32_MAX/chunk,
@@ -262,6 +263,8 @@ static Options parse(int argc, char** argv) {
     if (o.command=="view") {
         o.width=1280; o.height=800; o.zoom=0.84f; o.frames=0;
     }
+    bool debugOptions=false;
+    std::string pass;
     for (int i=2; i<argc; ++i) {
         std::string key = argv[i];
         require(++i<argc, "Missing value for " + key);
@@ -293,6 +296,23 @@ static Options parse(int argc, char** argv) {
         else if (key=="--error-map" && o.command=="recover") o.errorMap=integer(0,1)!=0;
         else if (key=="--export-cells" && o.command=="recover") o.exportCells=integer(0,1)!=0;
         else if (key=="--head" && o.command=="recover") o.head=integer(0,1)!=0;
+        else if ((o.command=="view" || o.command=="render") &&
+                 (key=="--debug" || key=="--block" || key=="--projection" || key=="--axis" || key=="--atlas")) {
+            debugOptions=true;
+            if (key=="--debug") {
+                require(v=="movement" || v=="impact" || v=="conflict" || v=="step","Expected movement, impact, conflict or step");
+                pass=v;
+                o.pass=v=="movement" ? 1 : v=="impact" ? 2 : v=="conflict" ? 3 : 4;
+            } else if (key=="--block") o.block=integer(0,23);
+            else if (key=="--atlas") o.atlas=integer(0,1)!=0;
+            else if (key=="--axis") {
+                require(v=="row" || v=="column","Expected row or column");
+                o.axis=(v=="column");
+            } else {
+                require(v=="down" || v=="output" || v=="value","Expected down, output or value");
+                o.projection=v=="down" ? 0 : v=="output" ? 1 : 2;
+            }
+        }
         else if (key=="--compare" && (o.command=="view" || o.command=="render")) o.compare=integer(0,1)!=0;
         else if (key=="--allocation" && (o.command=="view" || o.command=="render")) {
             require(v=="bits" || v=="rate" || v=="pulse" || (spatialMode(v) && v.rfind("spatial",0)==0),"Expected bits, rate, pulse, spatial7, spatial8 or spatial9");
@@ -318,6 +338,12 @@ static Options parse(int argc, char** argv) {
     require(!o.dir.empty(),"Empty bundle directory");
     require(o.network.empty() || (o.donor.empty() && (o.command=="rate" || o.mode=="rate")),
             "--network requires rate or recover --mode rate and cannot be used with --donor");
+    if (debugOptions) {
+        require(o.pass && !o.compare && o.allocation.empty() && !o.tensorColors,
+                "Debug views require --debug and their own color and comparison modes");
+        require(o.width>=960 && o.height>=600,"Debug views need at least 960 x 600");
+        if (o.image.empty()) o.image=o.dir+"/"+pass+(o.atlas ? "-atlas.png" : ".png");
+    }
     if (!o.allocation.empty()) {
         o.compare=true;
         if (o.image.empty()) o.image=o.dir+"/"+o.allocation+".png";
@@ -365,6 +391,8 @@ int entry(int argc, char** argv) {
                      "         --allocation spatial8 (compare learned positions with adaptive coding rates)\n"
                      "         --error-map 1 (recover --mode bits or rate) then --allocation bits or rate (render or view)\n"
                      "         --allocation pulse (compare learned positions with prediction hits)\n"
+                     "         --debug movement|impact|conflict|step [--atlas 1] [--block 0..23]\n"
+                     "         [--axis row|column] [--projection down|output|value] (render or view from channels.bin)\n"
                      "         --angle 0 (degrees) --zoom 1 --frames 1 (use >1 for a full orbit)\n";
         return 0;
     }

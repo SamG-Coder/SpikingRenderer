@@ -1,6 +1,7 @@
 #include "common.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -176,6 +177,8 @@ static void projectCloud(const Options& o,const half* points,int rows,Field* fie
     }
 }
 
+static void presentFrames(const Options&,Camera,const Frame&);
+
 void draw(const Options& o,const half* points,int rows,const half* orderPoints) {
     Allocation allocation;
     if ((o.allocation=="bits" || o.allocation=="rate")) {
@@ -231,6 +234,10 @@ void draw(const Options& o,const half* points,int rows,const half* orderPoints) 
         return rgb.read();
     };
     Camera camera{tau*o.angle/360.f,0.52f,o.zoom,0.f};
+    presentFrames(o,camera,render);
+}
+
+static void presentFrames(const Options& o,Camera camera,const Frame& render) {
     if (o.command=="view") return view(o,camera,render);
     for (int frame=0;frame<o.frames;++frame) {
         float rotation=tau*frame/o.frames;
@@ -247,4 +254,5 @@ void draw(const Options& o,const half* points,int rows,const half* orderPoints) 
         if (frame%30==0 || frame+1==o.frames) std::cout << "Wrote " << file << std::endl;
     }
 }
+#include "debug.inl"
 } // namespace sr

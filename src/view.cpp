@@ -9,6 +9,8 @@
 #include <chrono>
 #include <cmath>
 #include <thread>
+#include <iomanip>
+#include <sstream>
 
 namespace sr {
 #ifdef _WIN32
@@ -29,6 +31,12 @@ LRESULT CALLBACK onEvent(HWND window, UINT msg, WPARAM key, LPARAM arg) {
     case WM_KEYDOWN:
         if (key==VK_ESCAPE) s.done=true;
         if (key==VK_SPACE && !(arg&(1<<30))) s.paused=!s.paused;
+        if (s.camera.pass) {
+            if (key>='1' && key<=(s.camera.step ? '4' : '3')) s.camera.pass=int(key-'0');
+            if (key=='A' && !(arg&(1<<30))) s.camera.atlas=!s.camera.atlas;
+            if (key==VK_RIGHT) s.camera.block=(s.camera.block+2)%25-1;
+            if (key==VK_LEFT) s.camera.block=(s.camera.block+25)%25-1;
+        }
         if (key=='R') s.camera=s.initial;
         return 0;
     case WM_LBUTTONDOWN:
@@ -70,6 +78,8 @@ void view(const Options& o, Camera initial, const Frame& render) {
     int w=std::min(o.width,GetSystemMetrics(SM_CXSCREEN)*4/5);
     int h=std::min(o.height,GetSystemMetrics(SM_CYSCREEN)*4/5);
     HWND window=CreateWindowW(wc.lpszClassName,
+        initial.step ? L"SpikingRenderer    |    1 Movement    2 Impact    3 Conflict    4 Step    |    A Atlas    |    Left / Right Block    |    Space Pause    R Reset" :
+        o.pass ? L"SpikingRenderer    |    1 Movement    2 Impact    3 Conflict    |    A Atlas    |    Left / Right Block    |    Space Pause    R Reset" :
         (o.allocation=="bits" || o.allocation=="rate") ? L"SpikingRenderer   |   Left   Neuron chunks       Right   Bit errors per weight   |   Blue 1 or fewer   Gold 3.75 or more" :
         o.allocation=="pulse" ? L"SpikingRenderer   |   Left   Neuron chunks       Right   Prediction hit rate   |   Blue 0%   Gold 20% or higher" :
         !o.allocation.empty() ? L"SpikingRenderer   |   Left   Chunk positions       Right   Shared points and bits per weight   |   Blue low   Gold high" :
@@ -100,7 +110,7 @@ void view(const Options& o, Camera initial, const Frame& render) {
         auto now=Clock::now();
         float dt=std::min(0.05f,std::chrono::duration<float>(now-previous).count());
         previous=now;
-        if (!s.paused && !s.dragging) {
+        if (!s.paused && !s.dragging && !s.camera.atlas) {
             s.camera.yaw+=dt*0.22f;
             s.camera.phase+=dt*1.48f;
         }
@@ -130,4 +140,83 @@ void view(const Options&, Camera, const Frame&) {
     throw std::runtime_error("Interactive view needs Windows. Use render for PNG output.");
 }
 #endif
+// Render the labels into a mask, then blend it into the CUDA RGB
+// buffer. The PNG and the interactive viewer use exactly the same overlay.
+void labelDebug(const Options& o,Camera c,int donor,bool agreement,std::vector<unsigned char>& rgb) {
+#ifdef _WIN32
+    int w=o.width,h=o.height,panel=(w+1)/2;
+    BITMAPINFO fmt{};
+    fmt.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
+    fmt.bmiHeader.biWidth=w;
+    fmt.bmiHeader.biHeight=-h;
+    fmt.bmiHeader.biPlanes=1;
+    fmt.bmiHeader.biBitCount=32;
+    void* pixels=nullptr;
+    HDC dc=CreateCompatibleDC(nullptr);
+    require(dc!=nullptr,"Cannot create label DC");
+    HBITMAP bitmap=CreateDIBSection(dc,&fmt,DIB_RGB_COLORS,&pixels,nullptr,0);
+    if (!bitmap) { DeleteDC(dc); throw std::runtime_error("Cannot create label bitmap"); }
+    auto old=SelectObject(dc,bitmap);
+    PatBlt(dc,0,0,w,h,BLACKNESS);
+    SetBkMode(dc,TRANSPARENT);
+    float size=std::min(float(w)/1600,h/980.f);
+    HFONT fonts[3];
+    for (int i=0;i<3;++i)
+        fonts[i]=CreateFontW(-int(size*(i==0?19:i==1?32:21)+.5f),0,0,0,i==0?500:650,
+                             FALSE,FALSE,FALSE,DEFAULT_CHARSET,0,0,ANTIALIASED_QUALITY,0,
+                             i==0?L"Consolas":L"Segoe UI");
+    auto label=[&](int x,int y,int f,COLORREF color,const std::string& s,bool center=false) {
+        auto previous=SelectObject(dc,fonts[f]);
+        SetTextColor(dc,color);
+        SIZE bounds{};
+        GetTextExtentPoint32A(dc,s.c_str(),int(s.size()),&bounds);
+        TextOutA(dc,x-(center ? bounds.cx/2 : 0),y-bounds.cy/2,s.c_str(),int(s.size()));
+        SelectObject(dc,previous);
+    };
+    const COLORREF white=RGB(238,245,251),muted=RGB(160,185,209),accent=RGB(100,211,222);
+    std::string mode=c.pass==1 ? "CORRECTION" : c.pass==2 ? "IMPACT" : c.pass==3 ? "CONFLICT" : "STEP SIZE";
+    std::string axis=o.axis ? "INPUT COLUMNS" : "OUTPUT ROWS";
+    std::string block=c.block>=0 ? "BLOCK "+std::to_string(c.block) : "ALL BLOCKS";
+    std::string target=agreement ? "DONOR" : "TEXT";
+    std::string projections[]={"MLP down","Attention output","Attention value"};
+    for (int i=0;i<2;++i) {
+        int start=i*panel,left=start+int(.071f*panel);
+        std::string title;
+        if (c.pass==1) title=i ? "Wide correction   /   MLP rank 352" : "Narrow correction   /   MLP rank 88";
+        if (c.pass==2) title=i ? "Influence on lost choices" : "Influence on recovered choices";
+        if (c.pass==3) title=i ? "Channels per routing address" : "Influence shared by both groups";
+        if (c.pass==4) title=i ? "Wide   /   half learning rate" : "Wide   /   original learning rate";
+        label(left,int(.042f*h),0,accent,"QWEN2.5  /  "+std::to_string(donor)+"B TO 0.5B    /    "+mode+"    /    "+target);
+        label(left,int(.094f*h),1,white,title);
+        if (c.atlas) {
+            int n=o.projection<0 ? 3 : 1;
+            for (int j=0;j<n;++j)
+                label(start+int(panel*(.071f+.9f*(j+.5f)/n)),int(.153f*h),2,muted,
+                      projections[o.projection<0 ? j : o.projection],true);
+            int lines=c.block<0 ? 24 : 1;
+            for (int j=0;j<lines;++j) {
+                int row=c.block<0 ? j : c.block;
+                label(start+int(.044f*panel),int(h*(.186f+.714f*(j+.46f)/lines)),0,muted,
+                      (row<10 ? "0" : "")+std::to_string(row),true);
+            }
+        } else label(left,int(.148f*h),0,muted,block+"    /    "+(o.projection<0?"ALL PROJECTIONS":projections[o.projection]));
+        std::ostringstream scale;
+        scale<<std::setprecision(3);
+        if (c.pass==1 || c.pass==4) scale<<"0 - "<<8.f/o.exposure<<"% L2";
+        else if (c.pass==3 && i) scale<<"30 - 36";
+        else scale<<"0 - "<<240.f/o.exposure<<" micro-nats";
+        label(start+int(.374f*panel),int(.953f*h),0,muted,scale.str()+"    /    "+axis);
+    }
+    GdiFlush();
+    auto mask=static_cast<const u32*>(pixels);
+    for (int i=0;i<w*h;++i) if (mask[i]) {
+        for (int k=0;k<3;++k)
+            rgb[3*i+k]=std::max(rgb[3*i+k],static_cast<unsigned char>(mask[i]>>(16-8*k)));
+    }
+    SelectObject(dc,old);
+    for (auto font:fonts) DeleteObject(font);
+    DeleteObject(bitmap);
+    DeleteDC(dc);
+#endif
+}
 } // namespace sr

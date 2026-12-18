@@ -121,6 +121,9 @@ with tempfile.TemporaryDirectory() as temp:
     # Reconstruct signed rank-one factors from two sets of pooled spikes.
     # Only bank zero has nonzero synapses. Its sign yields +/- 1/4.
     run('recover','--dir',shared,'--mode','rate','--network',frozen,'--spike-features','1')
+    positions=(shared/'channels.fp16').read_bytes()
+    assert len(positions)==len(tensor_names)*(2048+128)*3*2
+    assert all(abs(v)<65536 for v, in struct.iter_unpack('<e',positions))
     features=(shared/'spikes.bin').read_bytes()
     offset,n,signature=struct.unpack_from('<III',features)
     assert offset==0 and n==(2048+128)*16
@@ -374,3 +377,32 @@ with tempfile.TemporaryDirectory() as temp:
             run(*args,fail=True)
             assert result.read_bytes()==expected
         (parent/member).write_bytes(raw)
+
+    # Real CUDA projection and atlas resolution, including the optional
+    # fourth pass, with independent input, output and layer selections.
+    frame=root/'channels.bin'
+    records=[(.002*i, .0005*i, 0., i//2, 2, i%2, .02, .06, .0001, .0002, 33., .03)
+             for i in range(4)]
+    def encode(width):
+        return struct.pack('<4sIIII',b'SRD1',len(records),width,32,1)+b''.join(
+            struct.pack(f'<{width}f',*r[:width]) for r in records)
+    args=['render','--dir',root,'--width','961','--height','600']
+    frame.write_bytes(encode(11))
+    run(*args,'--debug','movement')
+    run(*args,'--debug','impact','--atlas','1','--projection','value','--axis','column','--block','1')
+    run(*args,'--debug','step',fail=True)
+    run(*args,'--debug','movement','--projection','down',fail=True)
+    run(*args,'--debug','impact','--block','24',fail=True)
+    run(*args,'--debug','impact','--allocation','bits',fail=True)
+    run(*args,'--atlas','1',fail=True)
+    valid=encode(12)
+    frame.write_bytes(valid)
+    run(*args,'--debug','conflict','--atlas','1')
+    run(*args,'--debug','step')
+    pngs={(root/(s+'.png')).read_bytes() for s in ('impact-atlas','movement','conflict-atlas','step')}
+    assert len(pngs)==4 and all(b.startswith(b'\x89PNG') and struct.unpack_from('>II',b,16)==(961,600) for b in pngs)
+    for bad in (b'X'+valid[1:], valid[:-4], valid+b'x', valid[:8]+struct.pack('<I',13)+valid[12:],
+                valid[:20]+struct.pack('<f',float('nan'))+valid[24:],
+                valid[:32]+struct.pack('<f',24)+valid[36:]):
+        frame.write_bytes(bad)
+        run(*args,'--debug','movement',fail=True)

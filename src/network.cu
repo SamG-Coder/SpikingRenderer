@@ -361,7 +361,7 @@ __global__ void poolSpikes(const half* spikes,const half* points,u32* result,int
     result[b*16+bank]=hash32(bits[0]^hash32(bits[1]^hash32(phase+bank*65536u)));
 }
 
-std::vector<u32> spikeKeys(const Options& o,const Source& samples) {
+std::vector<u32> spikeKeys(const Options& o,const Source& samples,std::vector<half>* coordinates) {
     std::ifstream f(o.network.empty() ? o.dir+"/network.bin" : o.network,std::ios::binary);
     Net net(readHeader(f));
     require(net.ticks==8,"Spike readout requires an eight-tick network");
@@ -376,6 +376,7 @@ std::vector<u32> spikeKeys(const Options& o,const Source& samples) {
         poolSpikes<<<batch,16>>>(net.spikes.p,points.p+i*xyz,keys.p+i*16,std::min(batch,rows-i));
         GPU(cudaGetLastError());
     }
+    if(coordinates) *coordinates=points.read();
     return keys.read();
 }
 
