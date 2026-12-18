@@ -391,6 +391,16 @@ with tempfile.TemporaryDirectory() as temp:
         return struct.pack('<4sIIII',b'SRD1',len(records),width,32,1)+b''.join(
             struct.pack(f'<{width}f',*r[:width]) for r in records)
     args=['render','--dir',root,'--width','961','--height','600']
+    context = root/'context.bin'
+    run(*args,'--debug','context',fail=True)
+    trace = struct.pack('<4sIII',b'SRC1',896,32,128)+bytes(128*12)
+    trace += struct.pack('<5e',0.,0.,0.,.5,0.)*(896*128)
+    context.write_bytes(trace)
+    run(*args,'--debug','context','--time','1')
+    run(*args,'--debug','context','--atlas','1',fail=True)
+    for bad in (trace[:-1],trace[:16]+b'X'+trace[17:],trace[:-2]+struct.pack('<e',float('nan'))):
+        context.write_bytes(bad)
+        run(*args,'--debug','context',fail=True)
     frame.write_bytes(encode(11))
     run(*args,'--debug','movement')
     run(*args,'--debug','impact','--atlas','1','--projection','value','--axis','column','--block','1')

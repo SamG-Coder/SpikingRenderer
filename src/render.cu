@@ -241,7 +241,7 @@ static void presentFrames(const Options& o,Camera camera,const Frame& render) {
     if (o.command=="view") return view(o,camera,render);
     for (int frame=0;frame<o.frames;++frame) {
         float rotation=tau*frame/o.frames;
-        if (camera.pass==5) {
+        if (camera.pass==5 || camera.pass==9) {
             if (o.frames>1) camera.time=float(frame)/(o.frames-1);
         } else camera.yaw=tau*o.angle/360.f+rotation;
         camera.phase=rotation*4.f;

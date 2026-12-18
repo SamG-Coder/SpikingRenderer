@@ -31,7 +31,13 @@ LRESULT CALLBACK onEvent(HWND window, UINT msg, WPARAM key, LPARAM arg) {
     case WM_KEYDOWN:
         if (key==VK_ESCAPE) s.done=true;
         if (key==VK_SPACE && !(arg&(1<<30))) s.paused=!s.paused;
-        if (s.camera.pass) {
+        if (s.camera.pass==9) {
+            if (key==VK_OEM_4 || key==VK_OEM_6 || key==VK_LEFT || key==VK_RIGHT) {
+                s.paused=true;
+                float delta=(key==VK_OEM_4 || key==VK_LEFT) ? -1.f : 1.f;
+                s.camera.time=std::clamp((std::round(127*s.camera.time)+delta)/127,0.f,1.f);
+            }
+        } else if (s.camera.pass) {
             if (key>='1' && key<=(s.camera.step ? '4' : '3')) s.camera.pass=int(key-'0');
             if (s.camera.flow && key=='5') s.camera.pass=5;
             if (s.camera.training && key>='6' && key<='8') s.camera.pass=int(key-'0');
@@ -85,6 +91,7 @@ void view(const Options& o, Camera initial, const Frame& render) {
     int w=std::min(o.width,GetSystemMetrics(SM_CXSCREEN)*4/5);
     int h=std::min(o.height,GetSystemMetrics(SM_CYSCREEN)*4/5);
     HWND window=CreateWindowW(wc.lpszClassName,
+        initial.pass==9 ? L"SpikingRenderer   |   Context   |   Left / Right Step   Space Pause   Drag Orbit   Wheel Zoom   R Reset" :
         initial.training ? L"SpikingRenderer   |   1 Movement   2 Impact   3 Conflict   4 Step   5 Flow   6 History   7 Split   8 Transfer   |   A Atlas   Space Pause   R Reset" :
         initial.flow ? L"SpikingRenderer   |   1 Movement   2 Impact   3 Conflict   4 Step   5 Flow   |   [ ] Scrub   A Atlas   Space Pause   R Reset" :
         initial.step ? L"SpikingRenderer    |    1 Movement    2 Impact    3 Conflict    4 Step    |    A Atlas    |    Left / Right Block    |    Space Pause    R Reset" :
@@ -119,8 +126,8 @@ void view(const Options& o, Camera initial, const Frame& render) {
         auto now=Clock::now();
         float dt=std::min(0.05f,std::chrono::duration<float>(now-previous).count());
         previous=now;
-        if (!s.paused && !s.dragging && s.camera.pass==5) {
-            s.camera.time+=dt*.105f;
+        if (!s.paused && !s.dragging && (s.camera.pass==5 || s.camera.pass==9)) {
+            s.camera.time+=dt*(s.camera.pass==9 ? .055f : .105f);
             if (s.camera.time>1.f) s.camera.time-=1.f;
         } else if (!s.paused && !s.dragging && !s.camera.atlas) {
             s.camera.yaw+=dt*0.22f;
@@ -187,10 +194,10 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 sco
     };
     const COLORREF white=RGB(238,245,251),muted=RGB(160,185,209),accent=RGB(100,211,222);
     std::string mode=c.pass==1 ? "CORRECTION" : c.pass==2 ? "IMPACT" : c.pass==3 ? "CONFLICT" : c.pass==4 ? "STEP SIZE" :
-                     c.pass==5 ? "FLOW" : c.pass==6 ? "HISTORY" : c.pass==7 ? "SPLIT" : "TRANSFER";
+                     c.pass==5 ? "FLOW" : c.pass==6 ? "HISTORY" : c.pass==7 ? "SPLIT" : c.pass==8 ? "TRANSFER" : "CONTEXT";
     std::string axis=o.axis ? "INPUT COLUMNS" : "OUTPUT ROWS";
     std::string block=c.block>=0 ? "BLOCK "+std::to_string(c.block) : "ALL BLOCKS";
-    std::string target=c.pass==8 ? "FROZEN" : c.pass>=6 ? "TRAIN" : agreement ? "DONOR" : "TEXT";
+    std::string target=c.pass==9 ? "TEST" : c.pass==8 ? "FROZEN" : c.pass>=6 ? "TRAIN" : agreement ? "DONOR" : "TEXT";
     std::string projections[]={"MLP down","Attention output","Attention value"};
     for (int i=0;i<2;++i) {
         int start=i*panel,left=start+int(.071f*panel);
@@ -203,9 +210,16 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 sco
         if (c.pass==6) title=i ? "Gradient conflict   /   passes 2 + 3" : "Gradient conflict   /   pass 1";
         if (c.pass==7) title=i ? "Learned cells after splitting" : "Base XYZ cells";
         if (c.pass==8) title=i ? "Conflict on validation windows" : "Conflict on training windows";
+        if (c.pass==9) title=i ? "History rejection" : "Signed spikes";
         label(left,int(.042f*h),0,accent,"QWEN2.5  /  "+std::to_string(donor)+"B TO 0.5B    /    "+mode+"    /    "+target);
         label(left,int(.094f*h),1,white,title);
-        if (c.atlas) {
+        if (c.pass==9) {
+            int t=int(std::round(c.time*127));
+            std::string count=std::to_string(scores[t][i])+" / 896";
+            if (i && !t) count="WINDOW RESET";
+            label(left,int(.148f*h),0,muted,"TOKEN "+std::to_string(t+1)+" / 128    |    "+count+
+                  (i ? (t ? " REJECTED" : "") : " FIRED"));
+        } else if (c.atlas) {
             int n=o.projection<0 ? 3 : 1;
             for (int j=0;j<n;++j)
                 label(start+int(panel*(.071f+.9f*(j+.5f)/n)),int(.153f*h),2,muted,
@@ -224,7 +238,7 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 sco
                      <<"    /    "<<(o.projection<0?"ALL PROJECTIONS":projections[o.projection]);
             label(left,int(.148f*h),0,muted,text.str());
         } else label(left,int(.148f*h),0,muted,block+"    /    "+(o.projection<0?"ALL PROJECTIONS":projections[o.projection]));
-        if (c.pass==5 && !c.atlas) {
+        if ((c.pass==5 || c.pass==9) && !c.atlas) {
             // Use actual samples for the graph. Only the time cursor moves
             // continuously. A common y range keeps both donors comparable.
             int l=left,r=start+int(.946f*panel),base=int(.855f*h);
@@ -236,7 +250,22 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 sco
             };
             int play=l+int((r-l)*c.time);
             auto pos=[&](int j){return l+(r-l)*j/8;};
-            if (!i) {
+            if (c.pass==9) {
+                int t=int(std::round(c.time*127)), bottom=int(.897f*h);
+                auto tick=[&](int j){return l+(r-l)*j/127;};
+                auto sy=[&](int j){return bottom-int(scores[j][i]*.108f*h/896);};
+                const char* outcome[]={"SAME CHOICE","GAINED MATCH","LOST MATCH","BOTH MISSED"};
+                label(l,int(.786f*h),0,muted,i ? std::string("REJECTED SHARE    /    ")+outcome[scores[t][2]]
+                                               : "FIRING SHARE    /    128 DECISIONS");
+                segment(l,bottom,r,bottom,RGB(53,79,107),2);
+                for (int j=0;j<128;++j) {
+                    if (j) segment(tick(j-1),sy(j-1),tick(j),sy(j),accent,2);
+                    auto code=scores[j][2];
+                    if (code) segment(tick(j),bottom+3,tick(j),bottom+10,
+                        code==1 ? RGB(85,235,180) : code==2 ? RGB(255,120,103) : muted,4);
+                }
+                segment(tick(t),int(.811f*h),tick(t),bottom+1,RGB(255,224,119),2);
+            } else if (!i) {
                 label(l,int(.786f*h),0,muted,"WEIGHT MIX     /     NARROW TO WIDE");
                 segment(l,base,r,base,RGB(53,79,107),3);
                 segment(l,base,play,base,accent,3);
@@ -264,10 +293,11 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 sco
         scale<<std::setprecision(3);
         if (c.pass==1 || c.pass==4) scale<<"0 - "<<8.f/o.exposure<<"% L2";
         else if (c.pass==3 && i) scale<<"30 - 36";
+        else if (c.pass==9) scale<<(i?"Keep to reject":"-1   /   0   /   +1");
         else if (c.pass>=6) scale<<"0 - 100% conflict";
         else if (c.pass==5) scale<<(i?"0 - 100%":"0 - P95");
         else scale<<"0 - "<<240.f/o.exposure<<" micro-nats";
-        label(start+int(.374f*panel),int(.953f*h),0,muted,scale.str()+"    /    "+axis);
+        label(start+int(.374f*panel),int(.953f*h),0,muted,scale.str()+(c.pass==9 ? "    /    RESIDUAL" : "    /    "+axis));
     }
     GdiFlush();
     auto mask=static_cast<const u32*>(pixels);

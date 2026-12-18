@@ -52,7 +52,13 @@ __global__ void captureChannels(const Sample* points,int count,Camera cam,Level 
         c.z=((1-w)*float(a[2])+w*float(b[2])-origin.z)*scale3d;
         signal=make_float2((1-w)*float(a[3])+w*float(b[3]),(1-w)*float(a[4])+w*float(b[4]));
     }
-    if (cam.pass>=6) {
+    if (cam.pass==9) {
+        // One measured state per prefix. Interpolating would invent spikes.
+        int frame=int(roundf(cam.time*127));
+        const half* row=trace+(frame*stride+p.index)*5;
+        c.x=float(row[0]); c.y=float(row[1]); c.z=float(row[2]);
+        signal=make_float2(float(row[3]),float(row[4]));
+    } else if (cam.pass>=6) {
         const half* row=training+p.index*8;
         if (cam.pass!=7) {
             // History and transfer compare gradients at learned coordinates.
@@ -73,9 +79,9 @@ __global__ void captureChannels(const Sample* points,int count,Camera cam,Level 
     float u=c.x*cosf(cam.yaw)-c.z*sinf(cam.yaw);
     float d=c.x*sinf(cam.yaw)+c.z*cosf(cam.yaw);
     float v=c.y*cosf(cam.pitch)-d*sinf(cam.pitch);
-    float scale=fminf(.45f*field.w,.37f*field.h)*cam.zoom;
-    float x=field.w*.5f+scale*u, y=field.h*.532f-scale*v;
-    float sigma=fmaxf(.85f,field.w*.00155f);
+    float scale=fminf(.45f*field.w,(cam.pass==9 ? .28f : .37f)*field.h)*cam.zoom;
+    float x=field.w*.5f+scale*u, y=field.h*(cam.pass==9 ? .46f : .532f)-scale*v;
+    float sigma=fmaxf(.85f,field.w*(cam.pass==9 ? .0036f : .00155f));
     int r=int(ceilf(2.8f*sigma));
     if (x < -r || y < -r || x>=field.w+r || y>=field.h+r) return;
     for (int j=max(0,int(y)-r); j<=min(field.h-1,int(y)+r); ++j)
@@ -108,6 +114,11 @@ __device__ float3 palette(float t,int pass,bool right) {
         mid=make_float3(101,62,159);
         high=make_float3(255,186,131);
     }
+    if (pass==9) {
+        low=right ? make_float3(40,92,132) : make_float3(64,218,236);
+        mid=right ? make_float3(151,123,142) : make_float3(44,71,101);
+        high=right ? make_float3(255,150,87) : make_float3(255,216,106);
+    }
     t=saturate(t);
     return t<.5f ? tint(low,mid,2*t) : tint(mid,high,2*t-1);
 }
@@ -134,7 +145,7 @@ __global__ void resolveChannels(Level field,unsigned char* rgb,int width,Camera 
             int kind=projection<0 ? idx : projection;
             px=field.data[(layer*3+kind)*slices+int(f*slices)];
         }
-    } else if (v>.171f && v<(cam.pass==5 ? .766f : .917f)) px=field.data[y*field.w+col];
+    } else if (v>.171f && v<(cam.pass==9 ? .755f : cam.pass==5 ? .766f : .917f)) px=field.data[y*field.w+col];
     if (px.z>0) {
         float mean=(right ? px.y : px.x)/px.z;
         float t;
@@ -156,7 +167,56 @@ __global__ void resolveChannels(Level field,unsigned char* rgb,int width,Camera 
 }
 } // namespace
 
+static void drawContext(const Options& o) {
+    std::ifstream in(o.dir+"/context.bin",std::ios::binary);
+    u32 header[4]={},scores[128][3]={};
+    in.read(reinterpret_cast<char*>(header),sizeof(header));
+    require(in && header[0]==0x31435253 && header[1]==896 && (header[2]==14 || header[2]==32)
+            && header[3]==128,"Invalid or missing context.bin");
+    in.read(reinterpret_cast<char*>(scores),sizeof(scores));
+    std::vector<half> frames(128*896*5);
+    in.read(reinterpret_cast<char*>(frames.data()),frames.size()*sizeof(half));
+    require(in && in.peek()==EOF,"Wrong context size");
+    std::vector<Sample> samples(896);
+    for (int j=0;j<896;++j) samples[j].index=j;
+    for (int t=0;t<128;++t) {
+        u32 fired=0,rejected=0;
+        for (int j=0;j<896;++j) {
+            auto p=frames.data()+(t*896+j)*5;
+            for (int k=0;k<3;++k) require(std::abs(float(p[k]))<=1.f,"Invalid context coordinate");
+            float s=float(p[3]),r=float(p[4]);
+            require((s==0 || s==.5f || s==1) && (r==0 || (r==1 && t>0)),"Invalid context event");
+            fired+=s!=.5f;
+            rejected+=r==1;
+        }
+        require(scores[t][0]==fired && scores[t][1]==rejected && scores[t][2]<=3,
+                "Context totals disagree with events");
+    }
+    Buffer<half> trace(frames.size());
+    trace.upload(frames.data());
+    Buffer<Sample> points(samples.size());
+    points.upload(samples.data());
+    int w=(o.width+1)/2;
+    Buffer<float4> sums(w*o.height);
+    Buffer<unsigned char> rgb(o.width*o.height*3);
+    auto render=[&](Camera cam) {
+        sums.zero();
+        Level field{sums.p,w,o.height};
+        captureChannels<<<4,256>>>(points.p,896,cam,field,trace.p,nullptr,896,make_float3(0,0,0),1);
+        resolveChannels<<<dim3((o.width+15)/16,(o.height+15)/16),dim3(16,16)>>>(
+            field,rgb.p,o.width,cam,1.f,-1);
+        GPU(cudaGetLastError());
+        auto host=rgb.read();
+        labelDebug(o,cam,int(header[2]),true,scores,host);
+        return host;
+    };
+    Camera initial{tau*o.angle/360.f,.52f,o.zoom,0.f,9};
+    initial.time=o.time;
+    presentFrames(o,initial,render);
+}
+
 void drawDebug(const Options& o) {
+    if (o.pass==9) return drawContext(o);
     std::ifstream in(o.dir+"/channels.bin",std::ios::binary);
     u32 h[5]={};
     in.read(reinterpret_cast<char*>(h),sizeof(h));

@@ -301,11 +301,11 @@ static Options parse(int argc, char** argv) {
             debugOptions=true;
             if (key=="--debug") {
                 require(v=="movement" || v=="impact" || v=="conflict" || v=="step" || v=="flow" ||
-                        v=="history" || v=="split" || v=="transfer",
-                        "Expected movement, impact, conflict, step, flow, history, split or transfer");
+                        v=="history" || v=="split" || v=="transfer" || v=="context",
+                        "Expected movement, impact, conflict, step, flow, history, split, transfer or context");
                 pass=v;
                 o.pass=v=="movement" ? 1 : v=="impact" ? 2 : v=="conflict" ? 3 : v=="step" ? 4 :
-                       v=="flow" ? 5 : v=="history" ? 6 : v=="split" ? 7 : 8;
+                       v=="flow" ? 5 : v=="history" ? 6 : v=="split" ? 7 : v=="transfer" ? 8 : 9;
             } else if (key=="--time") {
                 double t=number();
                 require(t>=0 && t<=1,"Expected --time between 0 and 1");
@@ -351,6 +351,8 @@ static Options parse(int argc, char** argv) {
         require(o.pass && !o.compare && o.allocation.empty() && !o.tensorColors,
                 "Debug views require --debug and their own color and comparison modes");
         require(o.width>=960 && o.height>=600,"Debug views need at least 960 x 600");
+        require(o.pass!=9 || (!o.atlas && o.block<0 && o.projection<0 && !o.axis),
+                "Context shows the output stream. Omit atlas, block, projection and column filters.");
         if (o.image.empty()) o.image=o.dir+"/"+pass+(o.atlas ? "-atlas.png" : ".png");
     }
     if (!o.allocation.empty()) {
@@ -401,7 +403,7 @@ int entry(int argc, char** argv) {
                      "         --allocation spatial8 (compare learned positions with adaptive coding rates)\n"
                      "         --error-map 1 (recover --mode bits or rate) then --allocation bits or rate (render or view)\n"
                      "         --allocation pulse (compare learned positions with prediction hits)\n"
-                     "         --debug movement|impact|conflict|step|flow|history|split|transfer [--time 0..1] [--atlas 1] [--block 0..23]\n"
+                     "         --debug movement|impact|conflict|step|flow|history|split|transfer|context [--time 0..1] [--atlas 1] [--block 0..23]\n"
                      "         [--axis row|column] [--projection down|output|value] (render or view from channels.bin)\n"
                      "         --angle 0 (degrees) --zoom 1 --frames 1 (use >1 for an orbit or a flow sweep)\n";
         return 0;

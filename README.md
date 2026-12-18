@@ -4,6 +4,25 @@ SpikingRenderer is a C++ and CUDA experiment in compressing Qwen weights with sp
 
 [Quick start](#quick-start) · [Benchmark report](HIERARCHY.md) · [MIT license](LICENSE)
 
+## Context-conditioned spiking renderer
+
+[Experiment and controls](DYNAMIC.md) · [32B replay](docs/results/dynamic/32/context.mp4) · [14B replay](docs/results/dynamic/14/context.mp4) · [14B results](docs/results/dynamic/14/results.json) · [32B results](docs/results/dynamic/32/results.json)
+
+**The new renderer recovered about as many matches as it lost.** It uses current activations to mix nearby channels, rejects stale spike history and reranks the frozen 0.5B child’s top 16 tokens. Each row compares the same 172,032 WikiText-2 decisions against the matching Qwen2.5-Instruct donor.
+
+| Donor | Original agreement | Dynamic agreement | Gained / lost | Net matches | 95% interval for change, percentage points |
+|---|---:|---:|---:|---:|---:|
+| 14B | 60.2748% | 60.2737% | 633 / 635 | −2 | −0.0413 to +0.0401 |
+| 32B | 58.6158% | 58.6280% | 364 / 343 | +21 | −0.0180 to +0.0424 |
+
+**Keep the original child for now.** Both intervals include zero. The new ZIP adds 26,630 bytes for a total of 300,017,758 bytes. Scoring four 128-token windows took about 32 ms instead of 27 ms on the RTX 5080.
+
+The donor’s pick appeared in the shortlist on **91.85%** of 14B decisions and **90.63%** of 32B decisions. Even perfect reranking would miss the 98% target. The measured donor ranks suggest testing 256 candidates next. At that width the donor’s choice would be available on 98.32% and 98.02% of decisions, respectively. The harder problem is identifying it.
+
+After [building on Windows](#build-and-reproduce), run `.\ViewContext.cmd` to step through the 32B replay. Use **Space** to pause and **Left / Right** to step. Token 49 gains a match and token 121 loses one. Run `.\ViewContext.cmd --dir docs/results/dynamic/14` for 14B. Both captures work without model weights.
+
+![The 32B child at token 49. Signed spikes appear on the left and rejected history on the right.](docs/results/dynamic/32/context.png)
+
 ## Learning from persistent errors
 
 [Training study](HISTORY.md) · [Test comparisons](docs/results/history/comparison.svg) · [14B measurements](docs/results/history/14.json) · [32B measurements](docs/results/history/32.json)

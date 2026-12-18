@@ -1,0 +1,54 @@
+{
+  "train": {
+    "single": {
+      "links": 3584,
+      "mean_cosine": 0.2546608837648776,
+      "positive": 2918,
+      "positive_all_four": 1006
+    },
+    "pooled": {
+      "links": 3584,
+      "mean_cosine": 0.42731383290675623,
+      "positive": 3584,
+      "positive_all_four": 1541
+    },
+    "shuffle": {
+      "links": 2980,
+      "mean_cosine": 0.00030712208879362014,
+      "positive": 1526,
+      "positive_all_four": 301
+    },
+    "reject": {
+      "links": 2980,
+      "mean_cosine": 0.5243193251157217,
+      "positive": 2963,
+      "positive_all_four": 2980
+    }
+  },
+  "val": {
+    "single": {
+      "links": 3584,
+      "mean_cosine": 0.02733931228799315,
+      "positive": 1930,
+      "positive_all_four": 290
+    },
+    "pooled": {
+      "links": 3584,
+      "mean_cosine": 0.03430018851331952,
+      "positive": 1969,
+      "positive_all_four": 242
+    },
+    "shuffle": {
+      "links": 2980,
+      "mean_cosine": 0.003288587658004163,
+      "positive": 1517,
+      "positive_all_four": 171
+    },
+    "reject": {
+      "links": 2980,
+      "mean_cosine": 0.04667991768452359,
+      "positive": 1709,
+      "positive_all_four": 262
+    }
+  }
+}
