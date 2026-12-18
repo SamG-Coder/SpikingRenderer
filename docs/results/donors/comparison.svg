@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1131" viewBox="0 0 1180 1131" role="img"><title>Which donor helps the same 0.5B child?</title>
+<rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif">
+<text x="35" y="48" font-size="30" fill="#102c45" font-weight="700" text-anchor="start">Which donor helps the same 0.5B child?</text>
+<text x="35" y="83" font-size="18" fill="#455f73" font-weight="400" text-anchor="start">Qwen2.5-Instruct   /   172,032 WikiText-2 test decisions   /   640 updates per trained child</text>
+<text x="35" y="131" font-size="16" fill="#455f73" font-weight="700" text-anchor="start">Model or supervision</text>
+<text x="495" y="131" font-size="16" fill="#006c5f" font-weight="700" text-anchor="end">14B match</text>
+<text x="657" y="131" font-size="16" fill="#2d5aa0" font-weight="700" text-anchor="end">32B match</text>
+<text x="849" y="131" font-size="16" fill="#102c45" font-weight="700" text-anchor="end">Accuracy</text>
+<text x="1005" y="131" font-size="16" fill="#102c45" font-weight="700" text-anchor="end">Perplexity</text>
+<text x="1140" y="131" font-size="16" fill="#455f73" font-weight="700" text-anchor="end">Finished</text>
+<rect x="35" y="146" width="1105" height="1" fill="#dae4ea"/>
+<text x="35" y="178" font-size="18" fill="#455f73" font-weight="700" text-anchor="start">Uncompressed references</text>
+<text x="55" y="214" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">0.5B</text>
+<text x="495" y="214" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">56.71%</text>
+<text x="657" y="214" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">55.00%</text>
+<text x="849" y="214" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">39.34%</text>
+<text x="1005" y="214" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">30.80</text>
+<text x="1140" y="214" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">—</text>
+<rect x="692" y="201" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="201" width="43.3" height="11" fill="#102c45"/>
+<text x="55" y="251" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">1.5B</text>
+<text x="495" y="251" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">64.57%</text>
+<text x="657" y="251" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">62.39%</text>
+<text x="849" y="251" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">43.58%</text>
+<text x="1005" y="251" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">20.87</text>
+<text x="1140" y="251" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">—</text>
+<rect x="692" y="238" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="238" width="47.9" height="11" fill="#102c45"/>
+<text x="55" y="288" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">14B</text>
+<text x="495" y="288" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">100.00%</text>
+<text x="657" y="288" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">72.47%</text>
+<text x="849" y="288" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">50.24%</text>
+<text x="1005" y="288" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">12.56</text>
+<text x="1140" y="288" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">—</text>
+<rect x="692" y="275" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="275" width="55.3" height="11" fill="#102c45"/>
+<text x="55" y="325" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">32B</text>
+<text x="495" y="325" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">72.47%</text>
+<text x="657" y="325" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">100.00%</text>
+<text x="849" y="325" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">51.66%</text>
+<text x="1005" y="325" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">11.75</text>
+<text x="1140" y="325" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">—</text>
+<rect x="692" y="312" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="312" width="56.8" height="11" fill="#102c45"/>
+<rect x="35" y="344" width="1105" height="1" fill="#dae4ea"/>
+<text x="35" y="380" font-size="18" fill="#455f73" font-weight="700" text-anchor="start">Generated corrections</text>
+<text x="55" y="416" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Before training</text>
+<text x="495" y="416" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">56.61%</text>
+<text x="657" y="416" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">54.91%</text>
+<text x="849" y="416" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">39.32%</text>
+<text x="1005" y="416" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">31.05</text>
+<text x="1140" y="416" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">23 / 24</text>
+<rect x="692" y="403" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="403" width="43.2" height="11" fill="#102c45"/>
+<text x="55" y="453" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Text only</text>
+<text x="495" y="453" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">56.30%</text>
+<text x="657" y="453" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">55.22%</text>
+<text x="849" y="453" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">43.54%</text>
+<text x="1005" y="453" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">19.25</text>
+<text x="1140" y="453" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">22 / 24</text>
+<rect x="692" y="440" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="440" width="47.9" height="11" fill="#102c45"/>
+<text x="55" y="490" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Self</text>
+<text x="495" y="490" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">56.75%</text>
+<text x="657" y="490" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">55.08%</text>
+<text x="849" y="490" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">39.37%</text>
+<text x="1005" y="490" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">31.23</text>
+<text x="1140" y="490" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">23 / 24</text>
+<rect x="692" y="477" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="477" width="43.3" height="11" fill="#102c45"/>
+<text x="55" y="527" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">1.5B donor</text>
+<text x="495" y="527" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">58.85%</text>
+<text x="657" y="527" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">57.10%</text>
+<text x="849" y="527" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">40.61%</text>
+<text x="1005" y="527" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">26.75</text>
+<text x="1140" y="527" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">23 / 24</text>
+<rect x="692" y="514" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="514" width="44.7" height="11" fill="#102c45"/>
+<rect x="35" y="538" width="1105" height="37" fill="#edf6f5"/>
+<text x="55" y="564" font-size="18" fill="#102c45" font-weight="700" text-anchor="start">14B donor</text>
+<text x="495" y="564" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">60.27%</text>
+<text x="657" y="564" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">58.07%</text>
+<text x="849" y="564" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">41.40%</text>
+<text x="1005" y="564" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">24.72</text>
+<text x="1140" y="564" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">24 / 24</text>
+<rect x="692" y="551" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="551" width="45.5" height="11" fill="#102c45"/>
+<rect x="35" y="575" width="1105" height="37" fill="#edf6f5"/>
+<text x="55" y="601" font-size="18" fill="#102c45" font-weight="700" text-anchor="start">32B donor</text>
+<text x="495" y="601" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">59.77%</text>
+<text x="657" y="601" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">58.62%</text>
+<text x="849" y="601" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">41.92%</text>
+<text x="1005" y="601" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">23.99</text>
+<text x="1140" y="601" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">22 / 24</text>
+<rect x="692" y="588" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="588" width="46.1" height="11" fill="#102c45"/>
+<rect x="35" y="620" width="1105" height="1" fill="#dae4ea"/>
+<text x="35" y="656" font-size="18" fill="#455f73" font-weight="700" text-anchor="start">Stored factors · 300 MB</text>
+<text x="55" y="692" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">14B donor</text>
+<text x="495" y="692" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">60.32%</text>
+<text x="657" y="692" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">58.08%</text>
+<text x="849" y="692" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">41.42%</text>
+<text x="1005" y="692" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">24.67</text>
+<text x="1140" y="692" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">21 / 24</text>
+<rect x="692" y="679" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="679" width="45.6" height="11" fill="#102c45"/>
+<text x="55" y="729" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">32B donor</text>
+<text x="495" y="729" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">59.82%</text>
+<text x="657" y="729" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">58.64%</text>
+<text x="849" y="729" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">41.94%</text>
+<text x="1005" y="729" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">23.91</text>
+<text x="1140" y="729" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">24 / 24</text>
+<rect x="692" y="716" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="716" width="46.1" height="11" fill="#102c45"/>
+<rect x="35" y="748" width="1105" height="1" fill="#dae4ea"/>
+<text x="35" y="784" font-size="18" fill="#455f73" font-weight="700" text-anchor="start">Larger readout · 345 MB</text>
+<text x="55" y="820" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">14B donor</text>
+<text x="495" y="820" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">60.12%</text>
+<text x="657" y="820" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">57.87%</text>
+<text x="849" y="820" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">41.31%</text>
+<text x="1005" y="820" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">24.67</text>
+<text x="1140" y="820" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">21 / 24</text>
+<rect x="692" y="807" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="807" width="45.4" height="11" fill="#102c45"/>
+<text x="55" y="857" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">32B donor</text>
+<text x="495" y="857" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">59.55%</text>
+<text x="657" y="857" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">58.58%</text>
+<text x="849" y="857" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">41.90%</text>
+<text x="1005" y="857" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">23.94</text>
+<text x="1140" y="857" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">22 / 24</text>
+<rect x="692" y="844" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="844" width="46.1" height="11" fill="#102c45"/>
+<rect x="35" y="876" width="1105" height="1" fill="#dae4ea"/>
+<text x="35" y="912" font-size="18" fill="#455f73" font-weight="700" text-anchor="start">Equal text and donor loss</text>
+<text x="55" y="948" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">14B donor</text>
+<text x="495" y="948" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">58.68%</text>
+<text x="657" y="948" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">57.28%</text>
+<text x="849" y="948" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">43.02%</text>
+<text x="1005" y="948" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">20.12</text>
+<text x="1140" y="948" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">23 / 24</text>
+<rect x="692" y="935" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="935" width="47.3" height="11" fill="#102c45"/>
+<text x="55" y="985" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">32B donor</text>
+<text x="495" y="985" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">58.50%</text>
+<text x="657" y="985" font-size="18" fill="#2d5aa0" font-weight="700" text-anchor="end">57.36%</text>
+<text x="849" y="985" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">43.13%</text>
+<text x="1005" y="985" font-size="18" fill="#102c45" font-weight="400" text-anchor="end">20.02</text>
+<text x="1140" y="985" font-size="18" fill="#455f73" font-weight="400" text-anchor="end">24 / 24</text>
+<rect x="692" y="972" width="66" height="11" fill="#e2eaf0"/>
+<rect x="692" y="972" width="47.4" height="11" fill="#102c45"/>
+<rect x="35" y="1004" width="1105" height="1" fill="#dae4ea"/>
+<text x="35" y="1074" font-size="17" fill="#455f73" font-weight="400" text-anchor="start">Match compares the two models’ top choices. Accuracy uses the actual next token. Lower perplexity is better.</text>
+<text x="35" y="1102" font-size="17" fill="#455f73" font-weight="400" text-anchor="start">Finished counts replies that reached the end marker in 256 tokens. The larger readout uses four times the rank.</text>
+</g></svg>

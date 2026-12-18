@@ -4,6 +4,14 @@ SpikingRenderer is a C++ and CUDA experiment in compressing Qwen weights with sp
 
 [Quick start](#quick-start) · [Benchmark report](HIERARCHY.md) · [MIT license](LICENSE)
 
+## Teaching a 0.5B child with 14B and 32B donors
+
+[Donor study and reproduction](DONORS.md) · [Comparison chart](docs/results/donors/comparison.svg) · [All child blocks](docs/results/donors/blocks.svg) · [Results and paired intervals](docs/results/donors/scores.json)
+
+The full Qwen2.5-14B-Instruct and 32B-Instruct donors ran one transformer block at a time on a 16 GB GPU. Training the same 0.5B spiking child with 32B raised agreement with that donor from **54.91% to 58.62%**. The 14B-trained child matched 60.27% of its own donor's choices. Pairing each child with its own donor added 1,815 matches on the prefixes where the donors disagreed. Neither child reached 98%.
+
+On 172,032 WikiText-2 test decisions, next-token accuracy reached 41.40% with 14B, 41.92% with 32B, 43.13% with equal parts 32B and text, and **43.54% with text alone**. These children each occupy 299,991,128 bytes as ZIPs. Expanding generated corrections to 345,407,576 bytes did not improve accuracy or agreement with either donor.
+
 ## Compressing the 1.5B parent directly
 
 [Direct compression study](PARENT.md) · [Comparison chart](docs/results/parent/comparison.svg) · [Measurements](docs/results/parent/scores.json) · [Independent recount](docs/results/parent/audit.json)
