@@ -1,0 +1,40 @@
+{
+  "mode": "rate",
+  "steps": 160,
+  "selected": 160,
+  "lr": 0.00015,
+  "reg": 0.05,
+  "training_positions": 40960,
+  "validation_positions": 1024,
+  "history": [
+    {
+      "step": 0,
+      "validation_kl": 0.6663506776094437
+    },
+    {
+      "step": 32,
+      "training_kl_last_batch": 0.5381894707679749,
+      "validation_kl": 0.6506354957818985
+    },
+    {
+      "step": 64,
+      "training_kl_last_batch": 0.5411766171455383,
+      "validation_kl": 0.643631175160408
+    },
+    {
+      "step": 96,
+      "training_kl_last_batch": 0.6223005056381226,
+      "validation_kl": 0.6412192583084106
+    },
+    {
+      "step": 128,
+      "training_kl_last_batch": 0.6256729364395142,
+      "validation_kl": 0.6403227746486664
+    },
+    {
+      "step": 160,
+      "training_kl_last_batch": 0.7344954013824463,
+      "validation_kl": 0.6398668587207794
+    }
+  ]
+}

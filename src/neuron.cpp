@@ -144,7 +144,7 @@ std::vector<Packet> blocks(const Matrices& all) {
     return jobs;
 }
 
-void learnPoints(const Options& o,const Source& src,Matrices& all) {
+void prepareNeurons(const Options& o,const Source& src,const Matrices& all,float* sorted) {
     Source grouped=src;
     auto jobs=blocks(all);
     parallel(jobs.size(),[&](size_t i){
@@ -155,12 +155,16 @@ void learnPoints(const Options& o,const Source& src,Matrices& all) {
             for(u32 j=0;j<m.C;++j) dst[j]=input[m.colOrder[j]];
         }
     });
+    prepare(grouped,o.seed,sorted,nullptr,true);
+}
+
+void learnPoints(const Options& o,const Source& src,Matrices& all) {
     int n=int(src.bf16.size()/chunk);
     Buffer<float> sorted(src.bf16.size());
-    prepare(grouped,o.seed,sorted.p,nullptr,true);
-    grouped={};
+    prepareNeurons(o,src,all,sorted.p);
     Buffer<half> cloud(size_t(n)*3);
-    train(o,sorted.p,n,cloud.p);
+    if(o.donor.empty()) train(o,sorted.p,n,cloud.p);
+    else encodeModel(o,sorted.p,n,cloud.p);
     auto p=cloud.read();
     std::ofstream f(o.dir+"/xyz.fp16",std::ios::binary);
     f.write(reinterpret_cast<const char*>(p.data()),p.size()*sizeof(half));
@@ -590,6 +594,16 @@ void restore(Source& src,const Matrices& all,const std::vector<Book>& books,
 }
 #include "bitwise.inl"
 } // namespace
+
+// The learned 128-rank representation has no dependence on the donor's
+// hidden width or number of layers. Only the shared network is transferred.
+void trainDonor(const Options& o,const Source& donor) {
+    Buffer<float> sorted(donor.bf16.size());
+    prepareNeurons(o,donor,shapes(donor,o.seed),sorted.p);
+    std::cout<<"Training shared spiking network on "<<donor.bf16.size()<<" donor weights"<<std::endl;
+    train(o,sorted.p,int(donor.bf16.size()/chunk),nullptr);
+    std::cout<<"Freezing donor network for recipient point inference"<<std::endl;
+}
 
 void fitNeuron(const Options& o,const Source& src,Source* targets) {
     auto all=shapes(src,o.seed);

@@ -1,0 +1,575 @@
+{
+  "primary_reference": "large",
+  "input_sha256": {
+    "held-out": "a995b2cc3f0d053d9d359a2d82200c1feb3cfadbe9445db7353c1643c27015e6",
+    "replication": "6d062d29e06134aadd71d35c2d8ef144fb2d6e317d971a936d258a08099a8baf",
+    "confirmation": "7915b49dd8f33d07685f749a17dc58cc129c2c0b72d027733e982f669db901b2",
+    "fresh": "e78674480afb29ac01f6c752979522df600094bb30cf5b31ce765a1349bcd8a6",
+    "reserved": "41abb59021f22472e4ecf58009ac61e342c03fadc90be77ef12c7ceb05559059"
+  },
+  "archives": {
+    "baseline": {
+      "mode": "rate",
+      "files": [
+        "layout.bin",
+        "seed.txt",
+        "vectors.bf16",
+        "rate.nrn",
+        "network.bin"
+      ],
+      "payload_bytes": 298588624,
+      "zip_bytes": 298589124,
+      "zip_sha256": "ba2ce436dbac26b09f6eea9498d2ff8be0f81772780aa74a29234c759c4c5137",
+      "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089"
+    },
+    "same_teacher": {
+      "mode": "rate-kl",
+      "files": [
+        "layout.bin",
+        "seed.txt",
+        "rate-kl.bf16",
+        "rate.nrn",
+        "network.bin"
+      ],
+      "payload_bytes": 298588624,
+      "zip_bytes": 298589124,
+      "zip_sha256": "7d635d9aa89cc65f6a8e369ffa24262f0003683839943a1a760beb5722c7136b",
+      "decoded_sha256": "3a5e19820d03ac342d03aa40ce2114900d06719c4e22511ad71a446a10e17a8f"
+    },
+    "large_teacher": {
+      "mode": "rate-kl",
+      "files": [
+        "layout.bin",
+        "seed.txt",
+        "rate-kl.bf16",
+        "rate.nrn",
+        "network.bin"
+      ],
+      "payload_bytes": 298588624,
+      "zip_bytes": 298589124,
+      "zip_sha256": "661834de845ac715ecf1bec3aaec7d76cbaa79180d733435663912e4bfd6435c",
+      "decoded_sha256": "b1c6bd297768d8af35d9a6d4feaec19bb201cb77cec0f94909787f003465dcbf"
+    },
+    "donor": {
+      "mode": "rate",
+      "files": [
+        "layout.bin",
+        "seed.txt",
+        "vectors.bf16",
+        "rate.nrn",
+        "network.bin"
+      ],
+      "payload_bytes": 298582777,
+      "zip_bytes": 298583277,
+      "zip_sha256": "87d12aeeb0a59b8572ec6784be98cdd73d51185222daef2f127ef043096c4926",
+      "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089"
+    }
+  },
+  "models": {
+    "large": {
+      "nll": 3.039224809657326,
+      "correct": 74988,
+      "positions": 172032,
+      "accuracy_percent": 43.589564732142854,
+      "perplexity": 20.889043971993022,
+      "accuracy_vs_parent": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "accuracy_vs_quantized": {
+        "matches_delta": 7415,
+        "percentage_points": 4.310244605654762,
+        "paired_95_percentile_interval_pp": [
+          4.131789434523809,
+          4.493350074404762
+        ]
+      },
+      "large": {
+        "matches": 172032,
+        "positions": 172032,
+        "percent": 100.0,
+        "samples": {
+          "held-out": {
+            "matches": 8192,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 65536,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 32768,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_large": {
+        "matches_delta": 58981,
+        "percentage_points": 34.284900483630956,
+        "paired_95_percentile_interval_pp": [
+          33.99540492466518,
+          34.579613095238095
+        ]
+      },
+      "small": {
+        "matches": 113179,
+        "positions": 172032,
+        "percent": 65.78950427827381,
+        "samples": {
+          "held-out": {
+            "matches": 5407,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21555,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21603,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43023,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21591,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_small": {
+        "matches_delta": -53999,
+        "percentage_points": -31.388927641369047,
+        "paired_95_percentile_interval_pp": [
+          -31.68247767857143,
+          -31.101190476190478
+        ]
+      },
+      "parent_match_vs_small": {
+        "matches_delta": 58853,
+        "percentage_points": 34.21049572172619,
+        "paired_95_percentile_interval_pp": [
+          33.925083705357146,
+          34.506952194940474
+        ]
+      }
+    },
+    "original": {
+      "nll": 3.426958090975963,
+      "correct": 67680,
+      "positions": 172032,
+      "accuracy_percent": 39.341517857142854,
+      "perplexity": 30.782861520762875,
+      "accuracy_vs_parent": {
+        "matches_delta": -7308,
+        "percentage_points": -4.248046875,
+        "paired_95_percentile_interval_pp": [
+          -4.427664620535714,
+          -4.072498139880952
+        ]
+      },
+      "accuracy_vs_quantized": {
+        "matches_delta": 107,
+        "percentage_points": 0.062197730654761904,
+        "paired_95_percentile_interval_pp": [
+          0.01976376488095238,
+          0.10521298363095237
+        ]
+      },
+      "large": {
+        "matches": 113179,
+        "positions": 172032,
+        "percent": 65.78950427827381,
+        "samples": {
+          "held-out": {
+            "matches": 5407,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21555,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21603,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43023,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21591,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_large": {
+        "matches_delta": 128,
+        "percentage_points": 0.0744047619047619,
+        "paired_95_percentile_interval_pp": [
+          0.01453218005952381,
+          0.1354399181547619
+        ]
+      },
+      "small": {
+        "matches": 172032,
+        "positions": 172032,
+        "percent": 100.0,
+        "samples": {
+          "held-out": {
+            "matches": 8192,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 65536,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 32768,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_small": {
+        "matches_delta": 4854,
+        "percentage_points": 2.821568080357143,
+        "paired_95_percentile_interval_pp": [
+          2.7413504464285716,
+          2.9023670014880953
+        ]
+      },
+      "parent_match_vs_small": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "baseline": {
+      "nll": 3.434580826192029,
+      "correct": 67573,
+      "positions": 172032,
+      "accuracy_percent": 39.279320126488095,
+      "perplexity": 31.01840773598864,
+      "accuracy_vs_parent": {
+        "matches_delta": -7415,
+        "percentage_points": -4.310244605654762,
+        "paired_95_percentile_interval_pp": [
+          -4.493350074404762,
+          -4.131789434523809
+        ]
+      },
+      "accuracy_vs_quantized": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "large": {
+        "matches": 113051,
+        "positions": 172032,
+        "percent": 65.71509951636905,
+        "samples": {
+          "held-out": {
+            "matches": 5398,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21519,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21604,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 42946,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21584,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_large": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "small": {
+        "matches": 167178,
+        "positions": 172032,
+        "percent": 97.17843191964286,
+        "samples": {
+          "held-out": {
+            "matches": 7988,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 31874,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 31838,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 63642,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 31836,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_small": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "parent_match_vs_small": {
+        "matches_delta": -128,
+        "percentage_points": -0.0744047619047619,
+        "paired_95_percentile_interval_pp": [
+          -0.1354399181547619,
+          -0.01453218005952381
+        ]
+      }
+    },
+    "same_teacher": {
+      "nll": 3.4333646525344377,
+      "correct": 67607,
+      "positions": 172032,
+      "accuracy_percent": 39.29908389136905,
+      "perplexity": 30.980706895631034,
+      "accuracy_vs_parent": {
+        "matches_delta": -7381,
+        "percentage_points": -4.290480840773809,
+        "paired_95_percentile_interval_pp": [
+          -4.473005022321429,
+          -4.111444382440476
+        ]
+      },
+      "accuracy_vs_quantized": {
+        "matches_delta": 34,
+        "percentage_points": 0.01976376488095238,
+        "paired_95_percentile_interval_pp": [
+          -0.001743861607142857,
+          0.04243396577380953
+        ]
+      },
+      "large": {
+        "matches": 113147,
+        "positions": 172032,
+        "percent": 65.77090308779762,
+        "samples": {
+          "held-out": {
+            "matches": 5405,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21535,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21611,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 42994,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21602,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_large": {
+        "matches_delta": 96,
+        "percentage_points": 0.055803571428571425,
+        "paired_95_percentile_interval_pp": [
+          0.025576636904761908,
+          0.08603050595238095
+        ]
+      },
+      "small": {
+        "matches": 166990,
+        "positions": 172032,
+        "percent": 97.06914992559523,
+        "samples": {
+          "held-out": {
+            "matches": 7979,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 31825,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 31827,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 63549,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 31810,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_small": {
+        "matches_delta": -188,
+        "percentage_points": -0.10928199404761905,
+        "paired_95_percentile_interval_pp": [
+          -0.14997209821428573,
+          -0.06684802827380952
+        ]
+      },
+      "parent_match_vs_small": {
+        "matches_delta": -32,
+        "percentage_points": -0.018601190476190476,
+        "paired_95_percentile_interval_pp": [
+          -0.08079892113095237,
+          0.04243396577380953
+        ]
+      }
+    },
+    "large_teacher": {
+      "nll": 3.393107489377504,
+      "correct": 67910,
+      "positions": 172032,
+      "accuracy_percent": 39.475213913690474,
+      "perplexity": 29.758282284893596,
+      "accuracy_vs_parent": {
+        "matches_delta": -7078,
+        "percentage_points": -4.1143508184523805,
+        "paired_95_percentile_interval_pp": [
+          -4.292224702380952,
+          -3.9399646577380953
+        ]
+      },
+      "accuracy_vs_quantized": {
+        "matches_delta": 337,
+        "percentage_points": 0.19589378720238096,
+        "paired_95_percentile_interval_pp": [
+          0.12730189732142858,
+          0.26333763485863076
+        ]
+      },
+      "large": {
+        "matches": 114179,
+        "positions": 172032,
+        "percent": 66.37079148065477,
+        "samples": {
+          "held-out": {
+            "matches": 5457,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21747,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21767,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43416,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21792,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_large": {
+        "matches_delta": 1128,
+        "percentage_points": 0.6556919642857143,
+        "paired_95_percentile_interval_pp": [
+          0.5557105654761905,
+          0.7539295014880952
+        ]
+      },
+      "small": {
+        "matches": 159090,
+        "positions": 172032,
+        "percent": 92.47698102678571,
+        "samples": {
+          "held-out": {
+            "matches": 7581,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 30336,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 30267,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 60592,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 30314,
+            "positions": 32768
+          }
+        }
+      },
+      "change_vs_baseline_small": {
+        "matches_delta": -8088,
+        "percentage_points": -4.701450892857143,
+        "paired_95_percentile_interval_pp": [
+          -4.838053385416666,
+          -4.567173549107143
+        ]
+      },
+      "parent_match_vs_small": {
+        "matches_delta": 1000,
+        "percentage_points": 0.5812872023809524,
+        "paired_95_percentile_interval_pp": [
+          0.47607421875,
+          0.687096005394345
+        ]
+      }
+    }
+  }
+}

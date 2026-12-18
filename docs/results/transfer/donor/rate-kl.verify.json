@@ -1,0 +1,14 @@
+{
+  "mode": "rate-kl",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "rate-kl.bf16",
+    "rate.nrn",
+    "network.bin"
+  ],
+  "payload_bytes": 298582777,
+  "zip_bytes": 298583277,
+  "zip_sha256": "3128b175f480663c3de436df52b840f72ccf2a05b4bc8d46d7b353567af0a5f1",
+  "decoded_sha256": "b1c6bd297768d8af35d9a6d4feaec19bb201cb77cec0f94909787f003465dcbf"
+}

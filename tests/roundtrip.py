@@ -73,9 +73,16 @@ with tempfile.TemporaryDirectory() as temp:
     targets.write_bytes(shifted)
     run('rate','--dir',rr,'--model',hs,'--targets',targets,'--steps','20',
         '--controls','1','--seed','73','--width','193','--height','137')
+    transfer=root/'transfer'
+    run('rate','--dir',transfer,'--model',hs,'--donor',src,'--targets',targets,
+        '--steps','20','--seed','73','--width','193','--height','137')
+    assert (transfer/'network.bin').read_bytes()!=(rr/'network.bin').read_bytes()
     hs.unlink()
     targets.unlink()
     src.unlink()
+    (transfer/'xyz.fp16').unlink()
+    run('recover','--dir',transfer,'--mode','rate')
+    assert (transfer/'rate.safetensors').read_bytes()==shifted
     (rr/'xyz.fp16').unlink()
     assert (rr/'rate.nrn').stat().st_size < (rr/'tuned.nrn').stat().st_size
     assert (rr/'matches.csv').read_text().splitlines()[1].split(',')[3:5]==['2048','2048']

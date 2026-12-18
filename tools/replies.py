@@ -37,6 +37,24 @@ PROMPTS = [
 
 
 @torch.inference_mode()
+def generate(net, tok, limit):
+    eos = net.config.eos_token_id
+    assert tok.token_to_id('<|im_end|>') == eos
+    texts = ['<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n'
+             f'<|im_start|>user\n{q}<|im_end|>\n<|im_start|>assistant\n' for q in PROMPTS]
+    tok.enable_padding(direction='left', pad_id=net.config.bos_token_id, pad_token='<|endoftext|>')
+    batch = tok.encode_batch(texts, add_special_tokens=False)
+    ids = torch.tensor([x.ids for x in batch], device='cuda')
+    mask = torch.tensor([x.attention_mask for x in batch], device='cuda')
+    output = net.generate(input_ids=ids, attention_mask=mask, max_new_tokens=limit,
+                          do_sample=False, num_beams=1, eos_token_id=eos,
+                          pad_token_id=net.config.bos_token_id, use_cache=True)
+    generated = output[:,ids.shape[1]:].tolist()
+    seqs = [s[:s.index(eos)+1] if eos in s else s for s in generated]
+    return seqs
+
+
+@torch.inference_mode()
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--dir', type=Path, default=Path('out/dual'))
@@ -46,22 +64,11 @@ def main():
     torch.set_float32_matmul_precision('highest')
     tok = Tokenizer.from_file('models/tokenizer.json')
     net = model()
-    eos = net.config.eos_token_id
-    assert tok.token_to_id('<|im_end|>') == eos
-    texts = ['<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n'
-             f'<|im_start|>user\n{q}<|im_end|>\n<|im_start|>assistant\n' for q in PROMPTS]
-    tok.enable_padding(direction='left', pad_id=net.config.bos_token_id, pad_token='<|endoftext|>')
-    batch = tok.encode_batch(texts, add_special_tokens=False)
-    ids = torch.tensor([x.ids for x in batch], device='cuda')
-    mask = torch.tensor([x.attention_mask for x in batch], device='cuda')
     report = dict(limit=args.limit, prompts=PROMPTS, modes={})
     for mode in ['original', *args.modes]:
         restore(net, ORIGINAL if mode=='original' else args.dir/f'{mode}.safetensors')
-        output = net.generate(input_ids=ids, attention_mask=mask, max_new_tokens=args.limit,
-                              do_sample=False, num_beams=1, eos_token_id=eos,
-                              pad_token_id=net.config.bos_token_id, use_cache=True)
-        generated = output[:,ids.shape[1]:].tolist()
-        seqs = [s[:s.index(eos)+1] if eos in s else s for s in generated]
+        seqs = generate(net, tok, args.limit)
+        eos = net.config.eos_token_id
         if mode == 'original':
             reference = seqs
         details = []

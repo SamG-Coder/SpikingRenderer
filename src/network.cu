@@ -371,7 +371,7 @@ void train(const Options& o,const float* sorted,int rows,half* points) {
         }
     }
     save(net,o);
-    encodeModel(o,sorted,rows,points);
+    if(points) encodeModel(o,sorted,rows,points);
 }
 
 void decode(const Options& o,const half* points,int rows,float* sorted) {

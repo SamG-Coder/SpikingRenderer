@@ -103,6 +103,10 @@ template<class T> void readBlob(const std::string& path,Buffer<T>& buffer) {
 }
 static void fitModel(const Options& o) {
     std::string header;
+    if(!o.donor.empty()) {
+        fs::create_directories(o.dir);
+        trainDonor(o,readSource(o.donor,header));
+    }
     Source src=readSource(o.input,header);
     int rows=int(src.bf16.size()/chunk);
     std::cout<<src.tensors.size()<<" tensors | "<<src.bf16.size()<<" BF16 weights | "<<rows<<" points\n";
@@ -269,6 +273,7 @@ static Options parse(int argc, char** argv) {
         };
         if (key=="--model" && fitting) o.input=v;
         else if(key=="--quantum" && (o.command=="neuron" || o.command=="hierarchy" || o.command=="rate")) o.quantum=float(number());
+        else if(key=="--donor" && o.command=="rate") o.donor=v;
         else if(key=="--targets" && (o.command=="hierarchy" || o.command=="rate")) o.targets=v;
         else if (key=="--dir") o.dir=v;
         else if (key=="--controls" && fitting) o.controls=integer(0,1)!=0;
@@ -324,7 +329,7 @@ int entry(int argc, char** argv) {
                      "SpikingRenderer pair [--dir out/dual] [--controls 1] [options]\n"
                      "SpikingRenderer adaptive [--dir out/adaptive] [--controls 1] [options]\n"
                      "SpikingRenderer neuron [--dir out/neuron] [--controls 1] [--quantum 0.00036]\n"
-                     "SpikingRenderer rate [--dir out/rate] [--targets file.safetensors] [--controls 1]\n"
+                     "SpikingRenderer rate [--dir out/rate] [--targets file.safetensors] [--donor file.safetensors] [--controls 1]\n"
                      "SpikingRenderer recover --dir out/rate --mode rate|tuned|bits|direct [--error-map 1]\n"
                      "SpikingRenderer hierarchy [--dir out/hierarchy] [--controls 1] [--targets file.safetensors]\n"
                      "SpikingRenderer recover --dir out/hierarchy --mode bits|local|direct [--distilled 1]\n"

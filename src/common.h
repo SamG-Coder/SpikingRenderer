@@ -15,7 +15,7 @@ using u32 = uint32_t;
 
 struct Options {
     std::string command, input = "models/qwen2.5-0.5b-instruct.safetensors";
-    std::string dir = "out/learned", image, mode = "ordered", allocation, targets;
+    std::string dir = "out/learned", image, mode = "ordered", allocation, targets, donor;
     int steps = 8000, ticks = 8, width = 1920, height = 1200, frames = 1;
     u32 seed = 42;
     float angle = 0, exposure = 1, zoom = 1;
@@ -71,6 +71,8 @@ inline void require(bool ok, const std::string& message) {
 // A point consists solely of three FP16 coordinates. One point per chunk.
 constexpr int xyz = 3, detailBytes = 70;
 void prepare(const Source&, u32 seed, float* sorted, uint8_t* order, bool grouped=false);
+void trainDonor(const Options&,const Source&);
+void encodeModel(const Options&, const float* sorted, int rows, half* points);
 void fitNeuron(const Options&,const Source&,Source* targets=nullptr);
 std::vector<u32> matchSigns(const uint16_t* current,const uint16_t* previous,u32 rows,u32 columns);
 void readNeuron(const Options&,Source&,u32 seed);
