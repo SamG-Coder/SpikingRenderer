@@ -42,12 +42,15 @@ class Adapters:
         self.lr = lr
         self.layers = []
 
+    def make_update(self, weight, rank, offset):
+        return Update(weight, rank)
+
     def install(self, net, layout):
         for name, layer in list(net.named_modules()):
             for suffix, rank in self.ranks.items():
                 if name.endswith(suffix):
                     offset = layout[name+'.weight']['data_offsets'][0]//2
-                    adapter = Update(layer.weight, rank)
+                    adapter = self.make_update(layer.weight, rank, offset)
                     parametrize.register_parametrization(layer, 'weight', adapter)
                     self.layers.append((offset, layer, adapter))
         if len(self.layers) != len(self.ranks)*net.config.num_hidden_layers:
@@ -55,13 +58,16 @@ class Adapters:
         self.layers.sort(key=lambda item: item[0])
         return [p for _, _, adapter in self.layers for p in adapter.parameters()]
 
-    def export(self):
+    def snapshot(self):
         payload = bytearray(struct.pack('<4sI', b'LRA1', len(self.layers)))
         for offset, _, adapter in self.layers:
             payload.extend(struct.pack('<II', offset, len(adapter.right)))
             for part in (adapter.left, adapter.right):
                 payload.extend(part.detach().bfloat16().view(torch.int16).cpu().numpy().tobytes())
-        return packet(payload)
+        return payload
+
+    def export(self):
+        return packet(self.snapshot())
 
     def uninstall(self):
         for _, layer, _ in self.layers:

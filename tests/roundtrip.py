@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as temp:
     # Layer 10 precedes 9 on disk. Only the aligned, decoded predecessor
     # explains the next layer's random signs. Vectors stay untouched.
     hr=root/'hierarchy'
-    tensor_names=['model.layers.10.mlp.up_proj.weight','model.layers.9.mlp.up_proj.weight']
+    tensor_names=['model.layers.10.mlp.down_proj.weight','model.layers.9.mlp.down_proj.weight']
     split=(rows-1)*128
     schema={key:dict(dtype='BF16',shape=[2048,128],data_offsets=[j*split,(j+1)*split])
             for j,key in enumerate(tensor_names)}
@@ -118,6 +118,36 @@ with tempfile.TemporaryDirectory() as temp:
         adapter.write_bytes(bad)
         run(*args,fail=True)
         assert target.read_bytes()==expected
+    # Reconstruct signed rank-one factors from two sets of pooled spikes.
+    # Only bank zero has nonzero synapses. Its sign yields +/- 1/4.
+    run('recover','--dir',shared,'--mode','rate','--network',frozen,'--spike-features','1')
+    features=(shared/'spikes.bin').read_bytes()
+    offset,n,signature=struct.unpack_from('<III',features)
+    assert offset==0 and n==(2048+128)*16
+    (shared/'spikes.bin').unlink()
+    keys=struct.unpack_from(f'<{n}I',features,12)
+    def spike_packet(check):
+        body=struct.pack('<4sIIII',b'LRS1',1,0,1,check)
+        for size in (2048,128):
+            body+=b'\x80\x3f'*(size//32)+bytes(size-size//16)
+        h=2166136261
+        for x in body:
+            h=((h^x)*16777619)&0xffffffff
+        return struct.pack('<II',len(body),h)+body
+    adapter.write_bytes(spike_packet(signature))
+    run(*args)
+    restored=target.read_bytes()
+    assert restored[:len(prefix)]==prefix
+    assert restored[len(prefix)+split:]==shifted[len(prefix)+split:]
+    for i in (0,1,100,2911,50421,128*2048-1):
+        r,c=divmod(i,128)
+        sign=-1 if (keys[r*16]^keys[(2048+c)*16])&1 else 1
+        value=struct.unpack('<f',b'\0\0'+next_rows[2*i:2*i+2])[0]+sign/16
+        pos=len(prefix)+2*i
+        assert restored[pos:pos+2]==struct.pack('<f',value)[2:]
+    adapter.write_bytes(spike_packet(signature^1))
+    run(*args,fail=True)
+    assert target.read_bytes()==restored
     (rr/'xyz.fp16').unlink()
     assert (rr/'rate.nrn').stat().st_size < (rr/'tuned.nrn').stat().st_size
     assert (rr/'matches.csv').read_text().splitlines()[1].split(',')[3:5]==['2048','2048']

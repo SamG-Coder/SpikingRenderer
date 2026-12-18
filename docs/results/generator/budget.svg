@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="682" viewBox="0 0 1230 682" role="img">
+<title>Agreement with original Qwen2.5-1.5B-Instruct by correction budget</title>
+<rect width="1230" height="682" fill="#ffffff"/>
+<g font-family="Arial, sans-serif">
+<text x="36" y="46" font-size="28" fill="#102941" font-weight="700" text-anchor="start">How much agreement does each correction budget buy?</text>
+<text x="36" y="77" font-size="17" fill="#506477" font-weight="400" text-anchor="start">Qwen2.5-1.5B-Instruct reference    /    172,032 next-token choices    /    Complete student ZIP under 300 MB</text>
+<circle cx="42.00" cy="114" r="5" fill="#70879e"/>
+<text x="58" y="120" font-size="16" fill="#70879e" font-weight="700" text-anchor="start">Untuned base</text>
+<circle cx="214.00" cy="114" r="5" fill="#bd4e1d"/>
+<text x="230" y="120" font-size="16" fill="#bd4e1d" font-weight="700" text-anchor="start">Stored factors</text>
+<circle cx="395.00" cy="114" r="5" fill="#007562"/>
+<text x="411" y="120" font-size="16" fill="#007562" font-weight="700" text-anchor="start">Generated from spikes</text>
+<text x="660" y="120" font-size="16" fill="#506477" font-weight="400" text-anchor="start">Bars show paired 95% intervals for the difference</text>
+<text x="36" y="168" font-size="16" fill="#102941" font-weight="700" text-anchor="start">Corrections</text>
+<text x="143" y="168" font-size="16" fill="#102941" font-weight="700" text-anchor="start">Step cap</text>
+<text x="226" y="168" font-size="16" fill="#102941" font-weight="700" text-anchor="start">Parent agreement</text>
+<text x="647" y="168" font-size="16" fill="#bd4e1d" font-weight="700" text-anchor="middle">Stored</text>
+<text x="745" y="168" font-size="16" fill="#007562" font-weight="700" text-anchor="middle">Generated</text>
+<text x="830" y="168" font-size="16" fill="#102941" font-weight="700" text-anchor="start">Generated minus stored (points)</text>
+<path d="M230.00 182 L230.00 602" stroke="#e0e8ec" stroke-width="1"/>
+<text x="230" y="625" font-size="14" fill="#506477" font-weight="400" text-anchor="middle">65%</text>
+<path d="M317.50 182 L317.50 602" stroke="#e0e8ec" stroke-width="1"/>
+<text x="318" y="625" font-size="14" fill="#506477" font-weight="400" text-anchor="middle">66%</text>
+<path d="M405.00 182 L405.00 602" stroke="#e0e8ec" stroke-width="1"/>
+<text x="405" y="625" font-size="14" fill="#506477" font-weight="400" text-anchor="middle">67%</text>
+<path d="M492.50 182 L492.50 602" stroke="#e0e8ec" stroke-width="1"/>
+<text x="492" y="625" font-size="14" fill="#506477" font-weight="400" text-anchor="middle">68%</text>
+<path d="M580.00 182 L580.00 602" stroke="#e0e8ec" stroke-width="1"/>
+<text x="580" y="625" font-size="14" fill="#506477" font-weight="400" text-anchor="middle">69%</text>
+<path d="M829.00 182 L829.00 602" stroke="#e0e8ec" stroke-width="1"/>
+<text x="829" y="625" font-size="14" fill="#506477" font-weight="400" text-anchor="middle">-0.5</text>
+<path d="M955.00 182 L955.00 602" stroke="#869cae" stroke-width="1"/>
+<text x="955" y="625" font-size="14" fill="#506477" font-weight="400" text-anchor="middle">0</text>
+<path d="M1081.00 182 L1081.00 602" stroke="#e0e8ec" stroke-width="1"/>
+<text x="1081" y="625" font-size="14" fill="#506477" font-weight="400" text-anchor="middle">+0.5</text>
+<path d="M35.00 182 L1194.00 182" stroke="#dbe4ec" stroke-width="1"/>
+<text x="36" y="223" font-size="17" fill="#102941" font-weight="700" text-anchor="start">1.38 MB</text>
+<text x="153" y="223" font-size="17" fill="#506477" font-weight="400" text-anchor="start">160</text>
+<path d="M292.57 217 L496.68 209" stroke="#bccad4" stroke-width="2"/>
+<path d="M292.57 217 L480.76 225" stroke="#bccad4" stroke-width="2"/>
+<circle cx="292.57" cy="217" r="5" fill="#70879e"/>
+<circle cx="496.68" cy="209" r="5" fill="#bd4e1d"/>
+<circle cx="480.76" cy="225" r="5" fill="#007562"/>
+<text x="647" y="223" font-size="17" fill="#bd4e1d" font-weight="700" text-anchor="middle">68.05%</text>
+<text x="745" y="223" font-size="17" fill="#007562" font-weight="700" text-anchor="middle">67.87%</text>
+<path d="M890.69 217 L927.17 217" stroke="#bd4e1d" stroke-width="3"/>
+<path d="M890.69 211 L890.69 223" stroke="#bd4e1d" stroke-width="2"/>
+<path d="M927.17 211 L927.17 223" stroke="#bd4e1d" stroke-width="2"/>
+<circle cx="909.15" cy="217" r="5" fill="#bd4e1d"/>
+<text x="1190" y="223" font-size="16" fill="#bd4e1d" font-weight="700" text-anchor="end">-0.182</text>
+<path d="M35.00 252 L1194.00 252" stroke="#dbe4ec" stroke-width="1"/>
+<text x="36" y="293" font-size="17" fill="#102941" font-weight="700" text-anchor="start">15.14 MB</text>
+<text x="153" y="293" font-size="17" fill="#506477" font-weight="400" text-anchor="start">160</text>
+<path d="M289.32 287 L491.60 279" stroke="#bccad4" stroke-width="2"/>
+<path d="M289.32 287 L488.19 295" stroke="#bccad4" stroke-width="2"/>
+<circle cx="289.32" cy="287" r="5" fill="#70879e"/>
+<circle cx="491.60" cy="279" r="5" fill="#bd4e1d"/>
+<circle cx="488.19" cy="295" r="5" fill="#007562"/>
+<text x="647" y="293" font-size="17" fill="#bd4e1d" font-weight="700" text-anchor="middle">67.99%</text>
+<text x="745" y="293" font-size="17" fill="#007562" font-weight="700" text-anchor="middle">67.95%</text>
+<path d="M928.63 287 L961.89 287" stroke="#bd4e1d" stroke-width="3"/>
+<path d="M928.63 281 L928.63 293" stroke="#bd4e1d" stroke-width="2"/>
+<path d="M961.89 281 L961.89 293" stroke="#bd4e1d" stroke-width="2"/>
+<circle cx="945.19" cy="287" r="5" fill="#bd4e1d"/>
+<text x="1190" y="293" font-size="16" fill="#bd4e1d" font-weight="700" text-anchor="end">-0.039</text>
+<path d="M35.00 322 L1194.00 322" stroke="#dbe4ec" stroke-width="1"/>
+<text x="36" y="363" font-size="17" fill="#102941" font-weight="700" text-anchor="start">34.41 MB</text>
+<text x="153" y="363" font-size="17" fill="#506477" font-weight="400" text-anchor="start">160</text>
+<path d="M287.13 357 L490.58 349" stroke="#bccad4" stroke-width="2"/>
+<path d="M287.13 357 L488.19 365" stroke="#bccad4" stroke-width="2"/>
+<circle cx="287.13" cy="357" r="5" fill="#70879e"/>
+<circle cx="490.58" cy="349" r="5" fill="#bd4e1d"/>
+<circle cx="488.19" cy="365" r="5" fill="#007562"/>
+<text x="647" y="363" font-size="17" fill="#bd4e1d" font-weight="700" text-anchor="middle">67.98%</text>
+<text x="745" y="363" font-size="17" fill="#007562" font-weight="700" text-anchor="middle">67.95%</text>
+<path d="M931.12 357 L965.11 357" stroke="#bd4e1d" stroke-width="3"/>
+<path d="M931.12 351 L931.12 363" stroke="#bd4e1d" stroke-width="2"/>
+<path d="M965.11 351 L965.11 363" stroke="#bd4e1d" stroke-width="2"/>
+<circle cx="948.12" cy="357" r="5" fill="#bd4e1d"/>
+<text x="1190" y="363" font-size="16" fill="#bd4e1d" font-weight="700" text-anchor="end">-0.027</text>
+<path d="M35.00 392 L1194.00 392" stroke="#dbe4ec" stroke-width="1"/>
+<text x="36" y="433" font-size="17" fill="#102941" font-weight="700" text-anchor="start">65.37 MB</text>
+<text x="153" y="433" font-size="17" fill="#506477" font-weight="400" text-anchor="start">160</text>
+<path d="M268.97 427 L458.94 419" stroke="#bccad4" stroke-width="2"/>
+<path d="M268.97 427 L468.25 435" stroke="#bccad4" stroke-width="2"/>
+<circle cx="268.97" cy="427" r="5" fill="#70879e"/>
+<circle cx="458.94" cy="419" r="5" fill="#bd4e1d"/>
+<circle cx="468.25" cy="435" r="5" fill="#007562"/>
+<text x="647" y="433" font-size="17" fill="#bd4e1d" font-weight="700" text-anchor="middle">67.62%</text>
+<text x="745" y="433" font-size="17" fill="#007562" font-weight="700" text-anchor="middle">67.72%</text>
+<path d="M963.35 427 L999.83 427" stroke="#007562" stroke-width="3"/>
+<path d="M963.35 421 L963.35 433" stroke="#007562" stroke-width="2"/>
+<path d="M999.83 421 L999.83 433" stroke="#007562" stroke-width="2"/>
+<circle cx="981.81" cy="427" r="5" fill="#007562"/>
+<text x="1190" y="433" font-size="16" fill="#007562" font-weight="700" text-anchor="end">+0.106</text>
+<path d="M35.00 462 L1194.00 462" stroke="#dbe4ec" stroke-width="2"/>
+<text x="36" y="503" font-size="17" fill="#102941" font-weight="700" text-anchor="start">15.14 MB</text>
+<text x="153" y="503" font-size="17" fill="#506477" font-weight="400" text-anchor="start">640</text>
+<path d="M289.32 497 L517.18 489" stroke="#bccad4" stroke-width="2"/>
+<path d="M289.32 497 L550.14 505" stroke="#bccad4" stroke-width="2"/>
+<circle cx="289.32" cy="497" r="5" fill="#70879e"/>
+<circle cx="517.18" cy="489" r="5" fill="#bd4e1d"/>
+<circle cx="550.14" cy="505" r="5" fill="#007562"/>
+<text x="647" y="503" font-size="17" fill="#bd4e1d" font-weight="700" text-anchor="middle">68.28%</text>
+<text x="745" y="503" font-size="17" fill="#007562" font-weight="700" text-anchor="middle">68.66%</text>
+<path d="M1024.87 497 L1075.56 497" stroke="#007562" stroke-width="3"/>
+<path d="M1024.87 491 L1024.87 503" stroke="#007562" stroke-width="2"/>
+<path d="M1075.56 491 L1075.56 503" stroke="#007562" stroke-width="2"/>
+<circle cx="1049.92" cy="497" r="5" fill="#007562"/>
+<text x="1190" y="503" font-size="16" fill="#007562" font-weight="700" text-anchor="end">+0.377</text>
+<path d="M35.00 532 L1194.00 532" stroke="#dbe4ec" stroke-width="1"/>
+<text x="36" y="573" font-size="17" fill="#102941" font-weight="700" text-anchor="start">15.14 MB</text>
+<text x="153" y="573" font-size="17" fill="#506477" font-weight="400" text-anchor="start">640*</text>
+<path d="M289.32 567 L558.74 559" stroke="#bccad4" stroke-width="2"/>
+<path d="M289.32 567 L550.14 575" stroke="#bccad4" stroke-width="2"/>
+<circle cx="289.32" cy="567" r="5" fill="#70879e"/>
+<circle cx="558.74" cy="559" r="5" fill="#bd4e1d"/>
+<circle cx="550.14" cy="575" r="5" fill="#007562"/>
+<text x="647" y="573" font-size="17" fill="#bd4e1d" font-weight="700" text-anchor="middle">68.76%</text>
+<text x="745" y="573" font-size="17" fill="#007562" font-weight="700" text-anchor="middle">68.66%</text>
+<path d="M909.88 567 L949.73 567" stroke="#bd4e1d" stroke-width="3"/>
+<path d="M909.88 561 L909.88 573" stroke="#bd4e1d" stroke-width="2"/>
+<path d="M949.73 561 L949.73 573" stroke="#bd4e1d" stroke-width="2"/>
+<circle cx="930.24" cy="567" r="5" fill="#bd4e1d"/>
+<text x="1190" y="573" font-size="16" fill="#bd4e1d" font-weight="700" text-anchor="end">-0.098</text>
+<path d="M35.00 602 L1194.00 602" stroke="#dbe4ec" stroke-width="1"/>
+<text x="36" y="660" font-size="15" fill="#506477" font-weight="400" text-anchor="start">The 98% target is outside the zoomed range. Validation selected the checkpoints.   * Both models use the final step in this extra comparison.</text>
+</g>
+</svg>

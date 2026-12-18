@@ -33,7 +33,7 @@ def digest(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
-def bundle(root, mode, exe):
+def bundle(root, mode, exe, *, deflate_layout=False):
     paths = files(mode)
     total = sum((root / name).stat().st_size for name in paths)
     checkpoint = mode + '.safetensors'
@@ -44,7 +44,8 @@ def bundle(root, mode, exe):
         archive = scratch / 'test.zip'
         with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as z:
             for name in paths:
-                z.write(root / name, name)
+                method = zipfile.ZIP_DEFLATED if deflate_layout and name == 'layout.bin' else zipfile.ZIP_STORED
+                z.write(root / name, name, compress_type=method)
         with zipfile.ZipFile(archive) as z:
             z.extractall(scratch / 'bundle')
         base = mode.removesuffix('-adapter')

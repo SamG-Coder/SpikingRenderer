@@ -225,6 +225,7 @@ static void recover(const Options& o) {
             f.read(reinterpret_cast<char*>(data.bf16.data()+t.first),2*t.count);
         require(f && f.peek()==EOF,"Bad vector sidecar");
     }
+    if(o.features) exportSpikes(o,data);
     if(o.adapter) foldAdapter(o,data);
     writeSource(path,header,&data);
     std::cout<<"Recovered "<<data.bf16.size()<<" BF16 entries into "<<path<<std::endl;
@@ -283,6 +284,7 @@ static Options parse(int argc, char** argv) {
         else if (key=="--dir") o.dir=v;
         else if (key=="--controls" && fitting) o.controls=integer(0,1)!=0;
         else if (key=="--distilled" && o.command=="recover") o.distilled=integer(0,1)!=0;
+        else if (key=="--spike-features" && o.command=="recover") o.features=integer(0,1)!=0;
         else if (key=="--adapter" && o.command=="recover") o.adapter=integer(0,1)!=0;
         else if (key=="--error-map" && o.command=="recover") o.errorMap=integer(0,1)!=0;
         else if (key=="--export-cells" && o.command=="recover") o.exportCells=integer(0,1)!=0;
@@ -319,6 +321,7 @@ static Options parse(int argc, char** argv) {
     if (o.image.empty()) o.image=o.dir+(o.compare ? "/comparison.png" : "/render.png");
     require(fs::path(o.image).extension()==".png","Use .png for frames");
     require(o.quantum>0 && o.quantum<1,"Invalid quantization step");
+    require(!o.features || (o.mode=="rate" && !o.adapter && !o.distilled),"Spike features require a base rate recovery");
     require(!o.adapter || (o.mode=="rate" && o.distilled),"Adapters require --mode rate --distilled 1");
     require(!o.errorMap || o.mode=="bits" || o.mode=="rate","The error map requires --mode bits or rate");
     require(!o.distilled || (pairMode(o.mode) && o.mode!="dual") || spatialMode(o.mode) || neuronMode(o.mode),"Unsupported distilled mode");
@@ -341,7 +344,8 @@ int entry(int argc, char** argv) {
                      "SpikingRenderer rate [--dir out/rate] [--targets file.safetensors] [--donor file.safetensors | --network network.bin] [--controls 1]\n"
                      "SpikingRenderer recover --dir out/rate --mode rate|tuned|bits|direct [--error-map 1]\n"
                      "Rate only: --network path/to/network.bin (use an external frozen network during encoding or recovery)\n"
-                     "             --distilled 1 --adapter 1 (fold adapter.bin during recovery)\n"
+                     "             --spike-features 1 (training only, export frozen spike routing)\n"
+                     "             --distilled 1 --adapter 1 (fold stored or spike-generated updates during recovery)\n"
                      "SpikingRenderer hierarchy [--dir out/hierarchy] [--controls 1] [--targets file.safetensors]\n"
                      "SpikingRenderer recover --dir out/hierarchy --mode bits|local|direct [--distilled 1]\n"
                      "SpikingRenderer recover --dir out/neuron --mode neuron|pulse|direct|static [--distilled 1]\n"

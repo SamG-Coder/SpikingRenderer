@@ -39,6 +39,7 @@ def evaluate(paths, root, source, reuse):
     cache.mkdir(exist_ok=True)
     report = dict(primary_reference='large', input_sha256=hashes, prompts=PROMPTS, limit=256, models={})
     picks, replies = {}, {}
+    student = None
     for name, path in paths.items():
         info = checkpoint(name, path)
         stamp = dict(decoded_sha256=info['decoded_sha256'], input_sha256=hashes, prompts=PROMPTS, limit=256)
@@ -49,7 +50,16 @@ def evaluate(paths, root, source, reuse):
                 raise ValueError(f'Cache mismatch for {name}')
             picks[name], nll, replies[name] = np.load(ids), record['nll'], record['replies']
         else:
-            net = teacher() if name in ('large', 'quantized_large') else model()
+            if name in ('large', 'quantized_large'):
+                student = None
+                torch.cuda.empty_cache()
+                net = teacher()
+            else:
+                # All small trials have the same architecture. Reload all
+                # weights without repeatedly initializing 494M parameters.
+                if student is None:
+                    student = model()
+                net = student
             if name != 'large':
                 restore(net, path)
             picks[name], nll = score(net, tokens)

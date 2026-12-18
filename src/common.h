@@ -20,7 +20,7 @@ struct Options {
     u32 seed = 42;
     float angle = 0, exposure = 1, zoom = 1;
     bool controls = false, tensorColors = false, distilled = false, compare = false;
-    bool exportCells = false, head = false, errorMap = false, adapter = false;
+    bool exportCells = false, head = false, errorMap = false, adapter = false, features = false;
     float quantum = 0.00036f;
 };
 struct Camera {
@@ -77,6 +77,8 @@ void fitNeuron(const Options&,const Source&,Source* targets=nullptr);
 std::vector<u32> matchSigns(const uint16_t* current,const uint16_t* previous,u32 rows,u32 columns);
 void readNeuron(const Options&,Source&,u32 seed);
 void foldAdapter(const Options&,Source&);
+void exportSpikes(const Options&,const Source&);
+std::vector<u32> spikeKeys(const Options&,const Source&);
 inline bool neuronMode(const std::string& name){
     return name=="neuron" || name=="pulse" || name=="direct" || name=="static" || name=="bits" || name=="local" || name=="rate" || name=="tuned";
 }

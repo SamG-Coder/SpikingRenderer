@@ -71,10 +71,11 @@ def vector_bytes(net, layout):
 
 
 def fit(args, name, teacher, student, train, validation, objective=None, adapters=None):
-    restore(student, args.dir/f'{name}.safetensors')
-    layout=json.loads((args.dir/'layout.bin').read_bytes()[8:])
+    source=getattr(args,'source',args.dir)
+    restore(student, source/f'{name}.safetensors')
+    layout=json.loads((source/'layout.bin').read_bytes()[8:])
     fields=[p.requires_grad_() for p in student.parameters() if p.ndim==1]
-    assert vector_bytes(student,layout)==(args.dir/'vectors.bf16').read_bytes()
+    assert vector_bytes(student,layout)==(source/'vectors.bf16').read_bytes()
     groups=[dict(params=fields,lr=args.lr)]
     if adapters is not None:
         factors=adapters.install(student,layout)
@@ -95,13 +96,26 @@ def fit(args, name, teacher, student, train, validation, objective=None, adapter
             values.append(float(kl(target,pred)))
         return sum(values)/len(values)
 
-    best=assess()
-    history=[dict(step=0,validation_kl=best)]
+    @torch.no_grad()
+    def criterion(entry):
+        # Prefer more validation matches, using KL to break ties.
+        decision=getattr(args,'decision',None)
+        if decision is None:
+            return (entry['validation_kl'],)
+        batches,targets=decision
+        correct=sum((scores(student,b).argmax(-1)==y).sum()
+                    for b,y in zip(batches,targets,strict=True))
+        entry.update(validation_matches=int(correct),decision_positions=targets.numel())
+        return (-entry['validation_matches'],entry['validation_kl'])
+
+    initial=assess()
+    history=[dict(step=0,validation_kl=initial)]
+    best=criterion(history[0])
     best_step=0
     data=vector_bytes(student,layout)
     if adapters is not None:
-        update=adapters.export()
-    print(name, 'initial validation KL', best,flush=True)
+        update=adapters.snapshot()
+    print(name, 'initial validation KL', initial,flush=True)
     start=time.perf_counter()
     for i,batch in enumerate(train,1):
         optimizer.zero_grad(set_to_none=True)
@@ -134,16 +148,19 @@ def fit(args, name, teacher, student, train, validation, objective=None, adapter
             score=assess()
             history.append(dict(step=i,training_kl_last_batch=value,validation_kl=score))
             print(name, i, 'validation KL',score,'seconds',round(time.perf_counter()-start,2),flush=True)
-            if score<best:
+            candidate=criterion(history[-1])
+            if candidate<best or (getattr(args,'last',False) and i==len(train)):
                 data=vector_bytes(student,layout)
                 if adapters is not None:
-                    update=adapters.export()
-                best_step,best=i,score
+                    update=adapters.snapshot()
+                best_step,best=i,candidate
     (args.dir/f'{name}-kl.bf16').write_bytes(data)
     summary=dict(mode=name,steps=len(train),selected=best_step,lr=args.lr,reg=args.reg,
                  training_positions=train.numel()-train.shape[0]*train.shape[1],
                  validation_positions=sum(b.numel()-len(b) for b,_ in validation),history=history)
     if adapters is not None:
+        from adapter import packet
+        update=packet(update)
         (args.dir/'adapter.bin').write_bytes(update)
         summary.update(ranks=adapters.ranks,adapter_lr=adapters.lr,adapter_bytes=len(update))
         adapters.uninstall()

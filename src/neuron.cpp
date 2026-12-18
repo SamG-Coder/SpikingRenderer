@@ -595,15 +595,64 @@ void restore(Source& src,const Matrices& all,const std::vector<Book>& books,
 #include "bitwise.inl"
 } // namespace
 
+namespace {
+// Recreate the channel features from the decoded base, including its
+// quantization error. Sample both axes so that neither factor is transmitted.
+std::vector<u32> channelKeys(const Options& o,const Source& src,const Tensor& t) {
+    const u32 cols=t.columns,rows=t.count/cols;
+    require(rows>=128 && rows<=16384 && cols>=128 && cols<=16384 &&
+            rows%32==0 && cols%32==0,"Invalid spike feature shape");
+    const auto r=perm(rows,hash32(t.first^0x873601u)),c=perm(cols,hash32(t.first^0xdb0fu));
+    Source samples;
+    u32 n=(rows+cols)*chunk;
+    samples.tensors.push_back({"channels",0,n,false,chunk});
+    samples.bf16.resize(n);
+    auto matrix=src.bf16.data()+t.first;
+    for(u32 i=0;i<rows;++i) for(u32 j=0;j<chunk;++j)
+        samples.bf16[i*chunk+j]=matrix[i*cols+c[j]];
+    for(u32 i=0;i<cols;++i) for(u32 j=0;j<chunk;++j)
+        samples.bf16[(rows+i)*chunk+j]=matrix[r[j]*cols+i];
+    return spikeKeys(o,samples);
+}
+
+void readout(const u32* keys,const float* synapses,float* factor,u32 channels,u32 rank,bool transpose) {
+    const u32 bankSize=channels/32; // half as many readout vectors as channels
+    for(u32 i=0;i<channels;++i) {
+        std::array<float,512> sum{};
+        for(u32 bank=0;bank<16;++bank) {
+            u32 key=keys[i*16+bank],address=bank*bankSize+(key>>1)%bankSize;
+            float sign=(key&1u)?1.f:-1.f;
+            for(u32 j=0;j<rank;++j) sum[j]+=sign*synapses[address*rank+j];
+        }
+        for(u32 j=0;j<rank;++j)
+            factor[transpose?j*channels+i:i*rank+j]=sum[j]*.25f;
+    }
+}
+} // namespace
+
+void exportSpikes(const Options& o,const Source& src) {
+    std::ofstream f(o.dir+"/spikes.bin",std::ios::binary);
+    for(auto& t:src.tensors) if(t.columns && (t.name.find(".mlp.down_proj.weight")!=std::string::npos ||
+            t.name.find(".self_attn.o_proj.weight")!=std::string::npos ||
+            t.name.find(".self_attn.v_proj.weight")!=std::string::npos)) {
+        auto codes=channelKeys(o,src,t);
+        put(f,t.first);put(f,u32(codes.size()));put(f,checksum(codes.data(),codes.size()*4));
+        f.write(reinterpret_cast<const char*>(codes.data()),codes.size()*4);
+    }
+    f.close();require(bool(f),"Cannot export training features");
+}
+
 // Apply the optional low-rank update after decoding and verifying all XOR
 // packets. No original weights, optimizer state or teacher are needed.
 void foldAdapter(const Options& o,Source& src) {
     std::ifstream file(o.dir+"/adapter.bin",std::ios::binary);
     Bytes body;
-    readBytes(file,body,16u<<20);
+    readBytes(file,body,128u<<20);
     require(file.peek()==EOF,"Trailing adapter bytes");
     std::istringstream f(std::string(body.begin(),body.end()),std::ios::binary);
-    require(get<u32>(f)==0x3141524c,"Bad adapter version"); // LRA1
+    u32 version=get<u32>(f);
+    bool generated=version==0x3153524c; // LRS1
+    require(generated || version==0x3141524c,"Bad adapter version"); // LRA1
     u32 count=get<u32>(f);
     require(count && count<=src.tensors.size(),"Invalid adapter count");
     auto next=src.tensors.begin();
@@ -611,24 +660,38 @@ void foldAdapter(const Options& o,Source& src) {
         u32 offset=get<u32>(f),rank=get<u32>(f);
         while(next!=src.tensors.end() && next->first<offset) ++next;
         require(next!=src.tensors.end() && next->first==offset && next->columns &&
-                rank && rank<=16,"Invalid adapter matrix or rank");
+                rank && rank<=512,"Invalid adapter matrix or rank");
         u32 cols=next->columns,rows=next->count/cols;
-        ++next;
         size_t length=size_t(rank)*(size_t(rows)+cols);
-        require(length<=body.size()/sizeof(Word),"Oversized adapter");
-        std::vector<float> factors(length);
+        size_t stored=generated?length/2:length;
+        require(stored<=body.size()/sizeof(Word),"Oversized adapter");
+        u32 expected=generated?get<u32>(f):0;
+        std::vector<float> factors(stored);
         for(auto& x:factors) {
             x=value(get<Word>(f));
             if(!std::isfinite(x)) throw std::runtime_error("Non-finite adapter");
         }
+        if(generated) {
+            auto codes=channelKeys(o,src,*next);
+            require(checksum(codes.data(),codes.size()*4)==expected,"Spike features differ from training");
+            std::vector<float> output(length);
+            readout(codes.data(),factors.data(),output.data(),rows,rank,false);
+            readout(codes.data()+rows*16,factors.data()+size_t(rows/2)*rank,
+                    output.data()+size_t(rows)*rank,cols,rank,true);
+            factors.swap(output);
+        }
+        ++next;
         // Factors are row-major [out,rank] followed by [rank,in].
         const float* right=factors.data()+size_t(rows)*rank;
         parallel(rows,[&](size_t r) {
             auto row=src.bf16.data()+offset+r*cols;
+            std::vector<float> delta(cols);
+            for(u32 k=0;k<rank;++k) {
+                auto coeff=factors[r*rank+k];
+                for(u32 c=0;c<cols;++c) delta[c]+=coeff*right[size_t(k)*cols+c];
+            }
             for(u32 c=0;c<cols;++c) {
-                float delta=0;
-                for(u32 k=0;k<rank;++k) delta+=factors[r*rank+k]*right[k*cols+c];
-                row[c]=bf16(value(row[c])+delta);
+                row[c]=bf16(value(row[c])+delta[c]);
                 if(!std::isfinite(value(row[c]))) throw std::runtime_error("Adapter overflow");
             }
         });

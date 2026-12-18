@@ -1,0 +1,781 @@
+{
+  "primary_reference": "large",
+  "input_sha256": {
+    "held-out": "a995b2cc3f0d053d9d359a2d82200c1feb3cfadbe9445db7353c1643c27015e6",
+    "replication": "6d062d29e06134aadd71d35c2d8ef144fb2d6e317d971a936d258a08099a8baf",
+    "confirmation": "7915b49dd8f33d07685f749a17dc58cc129c2c0b72d027733e982f669db901b2",
+    "fresh": "e78674480afb29ac01f6c752979522df600094bb30cf5b31ce765a1349bcd8a6",
+    "reserved": "41abb59021f22472e4ecf58009ac61e342c03fadc90be77ef12c7ceb05559059"
+  },
+  "prompts": [
+    "Explain in one sentence why the sky is blue.",
+    "What is 17 times 19? Give the number only.",
+    "Write a two-line poem about a lighthouse.",
+    "How do solar panels work? Use two short sentences.",
+    "List three vegetables in alphabetical order.",
+    "Explain the purpose of a C++ destructor in one sentence.",
+    "Write a Python function to return the larger of two numbers.",
+    "Translate into French: The window is open.",
+    "Name the capital of Japan. Give only the city name.",
+    "Write a short subject line for a postponed meeting.",
+    "Sort these numbers in ascending order: 14, 2, 9, 31.",
+    "Give an analogy for how a neural network learns.",
+    "My dog is called Fern. What is my dog's name?",
+    "Give a one-sentence definition of entropy.",
+    "Name two benefits of regular backups.",
+    "Complete the sequence with a single number: 3, 6, 12, 24,",
+    "Write a short invitation to watch the sunrise.",
+    "Describe a pencil without using the word pencil.",
+    "What is the difference between RAM and disk storage?",
+    "Produce a JSON array containing the first three prime numbers.",
+    "Summarize this in five words: After a long delay, the train reached the station.",
+    "Why might a GPU be good at matrix multiplication?",
+    "Write one line of dialogue for a lost astronaut.",
+    "Explain how to check if a number is even."
+  ],
+  "limit": 256,
+  "models": {
+    "large": {
+      "checkpoint": {
+        "decoded_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+      },
+      "positions": 172032,
+      "correct": 74988,
+      "accuracy_percent": 43.589564732142854,
+      "nll": 3.039224809657326,
+      "perplexity": 20.889043971993022,
+      "large": {
+        "matches": 172032,
+        "positions": 172032,
+        "percent": 100.0,
+        "samples": {
+          "held-out": {
+            "matches": 8192,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 65536,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 32768,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 113179,
+        "positions": 172032,
+        "percent": 65.78950427827381,
+        "samples": {
+          "held-out": {
+            "matches": 5407,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21555,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21603,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43023,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21591,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 23,
+      "small_exact": 2,
+      "completed": 23
+    },
+    "original": {
+      "checkpoint": {
+        "decoded_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+      },
+      "positions": 172032,
+      "correct": 67680,
+      "accuracy_percent": 39.341517857142854,
+      "nll": 3.426958090975963,
+      "perplexity": 30.782861520762875,
+      "large": {
+        "matches": 113179,
+        "positions": 172032,
+        "percent": 65.78950427827381,
+        "samples": {
+          "held-out": {
+            "matches": 5407,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21555,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21603,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43023,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21591,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 172032,
+        "positions": 172032,
+        "percent": 100.0,
+        "samples": {
+          "held-out": {
+            "matches": 8192,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 65536,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 32768,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 2,
+      "small_exact": 23,
+      "completed": 23
+    },
+    "spike_small_640_top": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 299999368,
+        "zip_bytes": 299999966,
+        "zip_sha256": "37a277adfb6470a23fdc9b387626109e4c4dba4d9aa8c425f736aea5bf8942f3",
+        "decoded_sha256": "587d7815b2231aa2ce57fa0a30a78f7e4893982c25d554511ec2b5c4ca2a4078"
+      },
+      "positions": 172032,
+      "correct": 69902,
+      "accuracy_percent": 40.63313802083333,
+      "nll": 3.2879728829774617,
+      "perplexity": 26.788505144194396,
+      "large": {
+        "matches": 118115,
+        "positions": 172032,
+        "percent": 68.65873790922619,
+        "samples": {
+          "held-out": {
+            "matches": 5670,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 22443,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 22609,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 44879,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 22514,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 144974,
+        "positions": 172032,
+        "percent": 84.27153087797619,
+        "samples": {
+          "held-out": {
+            "matches": 6893,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 27582,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 27616,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 55182,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 27701,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 0,
+      "small_exact": 1,
+      "completed": 7
+    },
+    "spike_chat": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 300019582,
+        "zip_bytes": 299991128,
+        "zip_sha256": "7e89a9b2a652594d9e2d2999c4e1043d2a379256aa5b47650d15b0ecd2854d80",
+        "decoded_sha256": "3c84819443cbcabcfa46eeffb3eb841cde9cb143a88d0d8d61f6d4e507c65ae9"
+      },
+      "positions": 172032,
+      "correct": 69902,
+      "accuracy_percent": 40.63313802083333,
+      "nll": 3.287972883438443,
+      "perplexity": 26.7885051565434,
+      "large": {
+        "matches": 118115,
+        "positions": 172032,
+        "percent": 68.65873790922619,
+        "samples": {
+          "held-out": {
+            "matches": 5670,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 22443,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 22609,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 44879,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 22514,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 144974,
+        "positions": 172032,
+        "percent": 84.27153087797619,
+        "samples": {
+          "held-out": {
+            "matches": 6893,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 27582,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 27616,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 55182,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 27701,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 5,
+      "small_exact": 5,
+      "completed": 23
+    },
+    "direct_small_640_top": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 299999080,
+        "zip_bytes": 299999678,
+        "zip_sha256": "6704853f099e57cead5f67d86146dfcddd6fdd971a46d42a2c0699f329c76872",
+        "decoded_sha256": "6d854ccdfe76c77889026bfe3d29db89a1cddd940570f6d5e3d8e00b8058b630"
+      },
+      "positions": 172032,
+      "correct": 69358,
+      "accuracy_percent": 40.316917782738095,
+      "nll": 3.3004902171807426,
+      "perplexity": 27.125933260362697,
+      "large": {
+        "matches": 117467,
+        "positions": 172032,
+        "percent": 68.28206380208334,
+        "samples": {
+          "held-out": {
+            "matches": 5643,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 22342,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 22491,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 44646,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 22345,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 144653,
+        "positions": 172032,
+        "percent": 84.08493768601191,
+        "samples": {
+          "held-out": {
+            "matches": 6862,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 27578,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 27616,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 55061,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 27536,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 0,
+      "small_exact": 1,
+      "completed": 5
+    },
+    "direct_chat": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 300019294,
+        "zip_bytes": 299990840,
+        "zip_sha256": "de385dc645c4a366479fce0d2d89f457c4d75315c0c1bb34c06e513badb31dbf",
+        "decoded_sha256": "9cc38cca4240084b56651d60f3b2fc8e6adf58533d30e0f6cfdb9ad2b2208372"
+      },
+      "positions": 172032,
+      "correct": 69358,
+      "accuracy_percent": 40.316917782738095,
+      "nll": 3.3004902176778006,
+      "perplexity": 27.12593327384586,
+      "large": {
+        "matches": 117467,
+        "positions": 172032,
+        "percent": 68.28206380208334,
+        "samples": {
+          "held-out": {
+            "matches": 5643,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 22342,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 22491,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 44646,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 22345,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 144653,
+        "positions": 172032,
+        "percent": 84.08493768601191,
+        "samples": {
+          "held-out": {
+            "matches": 6862,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 27578,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 27616,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 55061,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 27536,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 5,
+      "small_exact": 4,
+      "completed": 22
+    },
+    "direct_small_640_top_last": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 299999080,
+        "zip_bytes": 299999678,
+        "zip_sha256": "8f865eba1b0d608cb73f9201c29452e81ff9a3a1ed1e1897312bae0bab7c389d",
+        "decoded_sha256": "78aaf7af998de074c171b9218f0321ea3904793f048c948c46fef3fc7b2785df"
+      },
+      "positions": 172032,
+      "correct": 69971,
+      "accuracy_percent": 40.67324683779761,
+      "nll": 3.2822402454886266,
+      "perplexity": 26.635375692511843,
+      "large": {
+        "matches": 118284,
+        "positions": 172032,
+        "percent": 68.75697544642857,
+        "samples": {
+          "held-out": {
+            "matches": 5683,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 22480,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 22633,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 44959,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 22529,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 144632,
+        "positions": 172032,
+        "percent": 84.07273065476191,
+        "samples": {
+          "held-out": {
+            "matches": 6884,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 27546,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 27534,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 55056,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 27612,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 0,
+      "small_exact": 0,
+      "completed": 5
+    },
+    "direct_last_chat": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 300019294,
+        "zip_bytes": 299990840,
+        "zip_sha256": "1286e126b5f05e7be5b5f981f6aa773599ba0a5ca70a25ebd9c5c63522b61042",
+        "decoded_sha256": "a8bf7627c7f92508f5d3c8120f7abb403cbee7688681c3b15b53e92f55e77983"
+      },
+      "positions": 172032,
+      "correct": 69971,
+      "accuracy_percent": 40.67324683779761,
+      "nll": 3.282240245841356,
+      "perplexity": 26.63537570190692,
+      "large": {
+        "matches": 118284,
+        "positions": 172032,
+        "percent": 68.75697544642857,
+        "samples": {
+          "held-out": {
+            "matches": 5683,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 22480,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 22633,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 44959,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 22529,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 144632,
+        "positions": 172032,
+        "percent": 84.07273065476191,
+        "samples": {
+          "held-out": {
+            "matches": 6884,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 27546,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 27534,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 55056,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 27612,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 3,
+      "small_exact": 4,
+      "completed": 24
+    }
+  },
+  "marker_ids": {
+    "<|im_start|>": 151644,
+    "<|im_end|>": 151645
+  },
+  "unprotected_nonzero": {
+    "tiny": {
+      "<|im_start|>": 75,
+      "<|im_end|>": 76
+    },
+    "small": {
+      "<|im_start|>": 54,
+      "<|im_end|>": 56
+    },
+    "medium": {
+      "<|im_start|>": 36,
+      "<|im_end|>": 40
+    },
+    "large": {
+      "<|im_start|>": 25,
+      "<|im_end|>": 22
+    }
+  },
+  "changes": {
+    "spike_chat": {
+      "control": "spike_small_640_top",
+      "marker_cost": 20214,
+      "layout_saving": 29052,
+      "top_tokens_changed": 0
+    },
+    "direct_chat": {
+      "control": "direct_small_640_top",
+      "marker_cost": 20214,
+      "layout_saving": 29052,
+      "top_tokens_changed": 0
+    },
+    "direct_last_chat": {
+      "control": "direct_small_640_top_last",
+      "marker_cost": 20214,
+      "layout_saving": 29052,
+      "top_tokens_changed": 0
+    }
+  },
+  "contrasts": {
+    "spike_chat_vs_spike_small_640_top": {
+      "agreement": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "direct_chat_vs_direct_small_640_top": {
+      "agreement": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "direct_last_chat_vs_direct_small_640_top_last": {
+      "agreement": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "spike_chat_vs_direct_chat": {
+      "agreement": {
+        "matches_delta": 648,
+        "percentage_points": 0.37667410714285715,
+        "paired_95_percentile_interval_pp": [
+          0.2772739955357143,
+          0.4783993675595238
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 544,
+        "percentage_points": 0.3162202380952381,
+        "paired_95_percentile_interval_pp": [
+          0.24355933779761904,
+          0.38888113839285715
+        ]
+      }
+    },
+    "spike_chat_vs_direct_last_chat": {
+      "agreement": {
+        "matches_delta": -169,
+        "percentage_points": -0.09823753720238095,
+        "paired_95_percentile_interval_pp": [
+          -0.17903645833333331,
+          -0.020926339285714284
+        ]
+      },
+      "accuracy": {
+        "matches_delta": -69,
+        "percentage_points": -0.04010881696428571,
+        "paired_95_percentile_interval_pp": [
+          -0.09533110119047619,
+          0.01453218005952381
+        ]
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
+import numpy as np
 import torch
 from torch import nn
 
@@ -17,9 +18,73 @@ from adapter import Adapters, packet
 from alignment import attention, project, states
 from bundle import files
 from family_sample import header, read, sample
+from generator import budget, LIMIT
+from generator_chat import marker_rows, protect
+from spike_update import emit, routing, Factors, read_features
 
 
 class Family(unittest.TestCase):
+    def test_matched_budget(self):
+        for base in [298583277, 284860172, 265488728, 234062846]:
+            rank = budget(base)
+            size = base+16+72*12+98+rank*344064
+            self.assertLess(size, LIMIT)
+            self.assertGreaterEqual(size+2*344064, LIMIT)
+            self.assertEqual(rank % 2, 0)
+        with self.assertRaises(ValueError):
+            budget(299999995)
+
+    def test_protected_markers(self):
+        with tempfile.TemporaryDirectory() as temp:
+            model = Path(temp)/'model.safetensors'
+            dest = Path(temp)/'protected.safetensors'
+            entry = dict(shape=[4, 2], dtype='BF16', data_offsets=[4, 20])
+            layout = json.dumps({'model.embed_tokens.weight': entry}).encode()
+            prefix = struct.pack('<Q', len(layout))+layout+b'abcd'
+            model.write_bytes(prefix+b'A000B111C222D333')
+            rows = marker_rows(model, [1, 3])
+            model.write_bytes(prefix+b'X000Y111Z222W333')
+            protect(model, dest, rows)
+            self.assertEqual(dest.read_bytes(), prefix+b'X000B111Z222D333')
+            self.assertEqual(model.read_bytes(), prefix+b'X000Y111Z222W333')
+            with self.assertRaises(ValueError):
+                marker_rows(model, [4])
+
+    def test_signed_pooling(self):
+        keys = np.tile(np.arange(16, dtype=np.uint32)*2+1, (128, 1))
+        keys[1] ^= 1
+        table = torch.arange(64*4, dtype=torch.float32).reshape(64, 4)
+        response = emit(table, routing(keys, 'cpu'))
+        expected = sum(table[i*4+i%4] for i in range(16))*.25
+        torch.testing.assert_close(response[0], expected)
+        torch.testing.assert_close(response[1], -expected)
+        torch.testing.assert_close(response[2], expected)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)/'spikes.bin'
+            payload = packet(keys.tobytes())
+            record = struct.pack('<II', 9, keys.size)+payload[4:]
+            path.write_bytes(record)
+            self.assertTrue(np.array_equal(read_features(path)[9][0], keys))
+            path.write_bytes(record[:-1])
+            with self.assertRaises(ValueError):
+                read_features(path)
+
+    def test_generated_gradients(self):
+        rng = np.random.default_rng(7)
+        keys = rng.integers(0, 2**32, size=(384, 16), dtype=np.uint32)
+        base = torch.zeros(128, 256)
+        update = Factors(base, 8, (keys, 0))
+        direct = Factors(base, 4, None)
+        self.assertEqual(sum(p.numel() for p in update.parameters()),
+                         sum(p.numel() for p in direct.parameters()))
+        self.assertTrue(torch.equal(update(base), base))
+        with torch.no_grad():
+            update.left.normal_()
+        update(base).square().sum().backward()
+        for p in update.parameters():
+            self.assertTrue(torch.isfinite(p.grad).all())
+            self.assertGreater(p.grad.abs().sum(), 0)
+
     def test_different_widths(self):
         torch.manual_seed(7)
         x = torch.randn(4, 64, 3)

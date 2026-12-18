@@ -348,6 +348,37 @@ double evaluate(Net& net,const float* sorted,int rows,int iterations) {
 }
 } // namespace
 
+// Each of eight ticks addresses two independent readout banks. Hash one
+// 64-neuron spike pattern per bank, conditioned on the learned 3D point.
+// No row ID is part of the key. Identical spike/point traces share a response.
+__global__ void poolSpikes(const half* spikes,const half* points,u32* result,int count) {
+    int b=blockIdx.x,bank=threadIdx.x;
+    if(b>=count) return;
+    u32 bits[2]={};
+    for(int j=0;j<64;++j)
+        if(float(spikes[b*8*hidden+bank*64+j])!=0.f) bits[j/32]|=1u<<(j%32);
+    u32 phase=__half_as_ushort(points[b*3+bank%3]);
+    result[b*16+bank]=hash32(bits[0]^hash32(bits[1]^hash32(phase+bank*65536u)));
+}
+
+std::vector<u32> spikeKeys(const Options& o,const Source& samples) {
+    std::ifstream f(o.network.empty() ? o.dir+"/network.bin" : o.network,std::ios::binary);
+    Net net(readHeader(f));
+    require(net.ticks==8,"Spike readout requires an eight-tick network");
+    restore(net,f);
+    int rows=int(samples.bf16.size()/chunk);
+    Buffer<float> sorted(samples.bf16.size());
+    prepare(samples,o.seed,sorted.p,nullptr,true);
+    Buffer<half> points(size_t(rows)*xyz);
+    Buffer<u32> keys(size_t(rows)*16);
+    for(int i=0;i<rows;i+=batch) {
+        net.forward(sorted.p,rows,i,Split::Inference,points.p);
+        poolSpikes<<<batch,16>>>(net.spikes.p,points.p+i*xyz,keys.p+i*16,std::min(batch,rows-i));
+        GPU(cudaGetLastError());
+    }
+    return keys.read();
+}
+
 void encodeModel(const Options& o,const float* sorted,int rows,half* points) {
     std::ifstream f(o.network.empty() ? o.dir+"/network.bin" : o.network,std::ios::binary);
     Net net(readHeader(f));
