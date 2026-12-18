@@ -595,6 +595,8 @@ void restore(Source& src,const Matrices& all,const std::vector<Book>& books,
 #include "bitwise.inl"
 } // namespace
 
+#include "parent.inl"
+
 namespace {
 // Recreate the channel features from the decoded base, including its
 // quantization error. Sample both axes so that neither factor is transmitted.

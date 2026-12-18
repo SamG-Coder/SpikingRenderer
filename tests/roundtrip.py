@@ -337,3 +337,40 @@ with tempfile.TemporaryDirectory() as temp:
     (duo/'network.bin').unlink()
     decode('spatial8',fail=True)
     decode('scalar8')
+
+    # A parent archive combines mixed-width embedding rows, a signed
+    # Hadamard-transformed projection and an untouched BF16 vector.
+    parent=root/'parent'
+    parent.mkdir()
+    schema={
+        'model.embed_tokens.weight':dict(dtype='BF16',shape=[5,128],data_offsets=[0,1280]),
+        'mlp.weight':dict(dtype='BF16',shape=[128,128],data_offsets=[1280,34048]),
+        'norm.weight':dict(dtype='BF16',shape=[128],data_offsets=[34048,34304]),
+    }
+    header=json.dumps(schema).encode()
+    layout=struct.pack('<Q',len(header))+header
+    (parent/'layout.bin').write_bytes(layout)
+    (parent/'vectors.bf16').write_bytes(b'\x80\x3f'*128)
+    embed=bytearray(struct.pack('<4sI',b'EMB1',0)+bytes([1,2,3,4,16]))
+    embed+=struct.pack('<e',1.)*5
+    for bits in (1,2,3,4):
+        for x in range(1-(1<<bits),1<<bits,2):
+            embed+=struct.pack('<e',x)
+    embed+=bytes(16+32+48+64)+b'\x00\x40'*128
+    (parent/'embedding.bin').write_bytes(embed)
+    projection=struct.pack('<4sII',b'PVQ1',1,1)+struct.pack('<e',1.)+bytes(30)
+    projection+=struct.pack('<II',640,1)+struct.pack('<e',.5)*128+struct.pack('<ee',1.,-1.)*64
+    projection+=b'\xfe\xff'*128
+    (parent/'projections.bin').write_bytes(projection)
+    args=['recover','--mode','parent','--dir',parent]
+    run(*args)
+    emb=b''.join(struct.pack('<f',v)[2:]*128 for v in [-1.,-3.,-7.,-15.,2.])
+    expected=layout+emb+b'\x00\x3f\x00\xbf'*(128*64)+b'\x80\x3f'*128
+    result=parent/'parent.safetensors'
+    assert result.read_bytes()==expected
+    for member,raw in [('embedding.bin',embed),('projections.bin',projection)]:
+        for broken in [raw[:-1],raw+b'!',bytes(4)+raw[4:]]:
+            (parent/member).write_bytes(broken)
+            run(*args,fail=True)
+            assert result.read_bytes()==expected
+        (parent/member).write_bytes(raw)

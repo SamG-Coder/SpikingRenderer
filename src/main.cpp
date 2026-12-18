@@ -191,10 +191,14 @@ static void recover(const Options& o) {
     const auto& last=data.tensors.back();
     data.bf16.resize(last.first+last.count);
     u32 seed=0;
-    std::ifstream sf(o.dir+"/seed.txt"); sf>>seed;
-    require(bool(sf),"Missing scramble seed");
+    if(o.mode!="parent") {
+        std::ifstream sf(o.dir+"/seed.txt"); sf>>seed;
+        require(bool(sf),"Missing scramble seed");
+    }
     int rows=int(data.bf16.size()/chunk);
-    if (neuronMode(o.mode)) {
+    if (o.mode=="parent") {
+        readParent(o,data);
+    } else if (neuronMode(o.mode)) {
         readNeuron(o,data,seed);
     } else if (pairMode(o.mode) || spatialMode(o.mode)) {
         Buffer<float> lanes(size_t(rows)*chunk);
@@ -219,7 +223,7 @@ static void recover(const Options& o) {
             loadExact(o.dir+(control ? "/control.rice" : "/exact.rice"),values.p,values.n);
         scatter(data,seed,values.p,o.mode=="xyz" ? nullptr : order.p,corrections ? detail.p : nullptr);
     }
-    if (o.mode=="protected" || o.mode=="control" || pairMode(o.mode) || spatialMode(o.mode) || neuronMode(o.mode)) {
+    if (o.mode=="parent" || o.mode=="protected" || o.mode=="control" || pairMode(o.mode) || spatialMode(o.mode) || neuronMode(o.mode)) {
         std::ifstream f(o.dir+(o.distilled ? "/"+o.mode+"-kl.bf16" : "/vectors.bf16"),std::ios::binary);
         for (const auto& t:data.tensors) if (t.vector)
             f.read(reinterpret_cast<char*>(data.bf16.data()+t.first),2*t.count);
@@ -321,13 +325,14 @@ static Options parse(int argc, char** argv) {
     if (o.image.empty()) o.image=o.dir+(o.compare ? "/comparison.png" : "/render.png");
     require(fs::path(o.image).extension()==".png","Use .png for frames");
     require(o.quantum>0 && o.quantum<1,"Invalid quantization step");
-    require(!o.features || (o.mode=="rate" && !o.adapter && !o.distilled),"Spike features require a base rate recovery");
-    require(!o.adapter || (o.mode=="rate" && o.distilled),"Adapters require --mode rate --distilled 1");
+    bool supportsUpdates=o.mode=="rate" || o.mode=="parent";
+    require(!o.features || (supportsUpdates && !o.adapter && !o.distilled),"Use a base rate or parent recovery for features");
+    require(!o.adapter || (supportsUpdates && o.distilled),"Adapters require distilled rate or parent recovery");
     require(!o.errorMap || o.mode=="bits" || o.mode=="rate","The error map requires --mode bits or rate");
-    require(!o.distilled || (pairMode(o.mode) && o.mode!="dual") || spatialMode(o.mode) || neuronMode(o.mode),"Unsupported distilled mode");
+    require(!o.distilled || o.mode=="parent" || (pairMode(o.mode) && o.mode!="dual") || spatialMode(o.mode) || neuronMode(o.mode),"Unsupported distilled mode");
     require(!(o.exportCells || o.head) || (spatialMode(o.mode) && o.mode.rfind("spatial",0)==0),
             "The spatial head and training IDs require a spatial mode");
-    require(pairMode(o.mode) || spatialMode(o.mode) || neuronMode(o.mode) || o.mode=="ordered" || o.mode=="xyz" || o.mode=="rank" || o.mode=="refined" ||
+    require(o.mode=="parent" || pairMode(o.mode) || spatialMode(o.mode) || neuronMode(o.mode) || o.mode=="ordered" || o.mode=="xyz" || o.mode=="rank" || o.mode=="refined" ||
             o.mode=="protected" || o.mode=="exact" || o.mode=="control" || o.mode=="control-exact",
             "Bad recovery mode");
     require(!o.input.empty() && fs::path(o.input).extension()==".safetensors", "Expected .safetensors input");
@@ -343,6 +348,7 @@ int entry(int argc, char** argv) {
                      "SpikingRenderer neuron [--dir out/neuron] [--controls 1] [--quantum 0.00036]\n"
                      "SpikingRenderer rate [--dir out/rate] [--targets file.safetensors] [--donor file.safetensors | --network network.bin] [--controls 1]\n"
                      "SpikingRenderer recover --dir out/rate --mode rate|tuned|bits|direct [--error-map 1]\n"
+                     "SpikingRenderer recover --dir out/parent --mode parent [--spike-features 1 | --distilled 1 --adapter 1]\n"
                      "Rate only: --network path/to/network.bin (use an external frozen network during encoding or recovery)\n"
                      "             --spike-features 1 (training only, export frozen spike routing)\n"
                      "             --distilled 1 --adapter 1 (fold stored or spike-generated updates during recovery)\n"

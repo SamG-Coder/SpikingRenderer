@@ -75,6 +75,7 @@ void trainDonor(const Options&,const Source&);
 void encodeModel(const Options&, const float* sorted, int rows, half* points);
 void fitNeuron(const Options&,const Source&,Source* targets=nullptr);
 std::vector<u32> matchSigns(const uint16_t* current,const uint16_t* previous,u32 rows,u32 columns);
+void readParent(const Options&,Source&);
 void readNeuron(const Options&,Source&,u32 seed);
 void foldAdapter(const Options&,Source&);
 void exportSpikes(const Options&,const Source&);

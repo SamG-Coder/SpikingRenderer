@@ -29,7 +29,7 @@ def checkpoint(name, path):
 
 
 @torch.inference_mode()
-def evaluate(paths, root, source, reuse):
+def evaluate(paths, root, source, reuse, *, parent_trials=()):
     torch.set_float32_matmul_precision('highest')
     tok = Tokenizer.from_file('models/tokenizer.json')
     eos = tok.token_to_id('<|im_end|>')
@@ -39,7 +39,7 @@ def evaluate(paths, root, source, reuse):
     cache.mkdir(exist_ok=True)
     report = dict(primary_reference='large', input_sha256=hashes, prompts=PROMPTS, limit=256, models={})
     picks, replies = {}, {}
-    student = None
+    student, parent = None, None
     for name, path in paths.items():
         info = checkpoint(name, path)
         stamp = dict(decoded_sha256=info['decoded_sha256'], input_sha256=hashes, prompts=PROMPTS, limit=256)
@@ -50,11 +50,15 @@ def evaluate(paths, root, source, reuse):
                 raise ValueError(f'Cache mismatch for {name}')
             picks[name], nll, replies[name] = np.load(ids), record['nll'], record['replies']
         else:
-            if name in ('large', 'quantized_large'):
+            if name in ('large', 'quantized_large') or name in parent_trials:
                 student = None
-                torch.cuda.empty_cache()
-                net = teacher()
+                if parent is None or name == 'large':
+                    parent = None
+                    torch.cuda.empty_cache()
+                    parent = teacher()
+                net = parent
             else:
+                parent = None
                 # All small trials have the same architecture. Reload all
                 # weights without repeatedly initializing 494M parameters.
                 if student is None:

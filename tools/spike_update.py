@@ -88,7 +88,7 @@ class Readouts(Adapters):
 
 
 @torch.no_grad()
-def verify_trial(folder, source):
+def verify_trial(folder, source, mode='rate'):
     """Recompute every decoded weight separately from the serialized parameters."""
     data = (folder/'adapter.bin').read_bytes()
     if packet(data[8:]) != data:
@@ -98,8 +98,8 @@ def verify_trial(folder, source):
         raise ValueError('Unknown correction format')
     generated = magic == b'LRS1'
     codes = read_features(source/'spikes.bin') if generated else {}
-    before = load_file(source/'rate.safetensors')
-    after = load_file(folder/'rate-kl-adapter.safetensors')
+    before = load_file(source/f'{mode}.safetensors')
+    after = load_file(folder/f'{mode}-kl-adapter.safetensors')
     layout = json.loads((source/'layout.bin').read_bytes()[8:])
     offsets = {layout[k]['data_offsets'][0]//2: k for k in before if before[k].ndim == 2}
     pos = 16
@@ -144,6 +144,6 @@ def verify_trial(folder, source):
         raise ValueError('Unexpected bytes or changes to unmodified matrices')
     vectors = sorted((layout[k]['data_offsets'][0], k) for k in after if after[k].ndim == 1)
     packed = torch.cat([after[k] for _, k in vectors]).view(torch.int16).numpy().tobytes()
-    if packed != (folder/'rate-kl.bf16').read_bytes():
+    if packed != (folder/f'{mode}-kl.bf16').read_bytes():
         raise ValueError('Tuned vectors differ')
     print('Verified', count, 'matrices and all other weights', flush=True)

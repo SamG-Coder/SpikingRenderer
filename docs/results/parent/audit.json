@@ -1,0 +1,86 @@
+{
+  "large": {
+    "positions": 172032,
+    "correct": 74988,
+    "parent_matches": 172032,
+    "small_matches": 113179,
+    "completed": 23,
+    "parent_exact": 23,
+    "distinct_tokens": 12027,
+    "most_frequent_id": 279,
+    "most_frequent_count": 15032,
+    "picks_sha256": "129e4d20b8dafe52da23738ad04306e602bb7601e37d4db7e5c8d4d61c77b5d4"
+  },
+  "original": {
+    "positions": 172032,
+    "correct": 67680,
+    "parent_matches": 113179,
+    "small_matches": 172032,
+    "completed": 23,
+    "parent_exact": 2,
+    "distinct_tokens": 11332,
+    "most_frequent_id": 279,
+    "most_frequent_count": 16380,
+    "picks_sha256": "79e37bea8fd9b2cf288eed4c7d226a7d962d774c82d8ec00fc8d4ac118a5507f"
+  },
+  "base": {
+    "positions": 172032,
+    "correct": 176,
+    "parent_matches": 252,
+    "small_matches": 283,
+    "completed": 0,
+    "parent_exact": 0,
+    "distinct_tokens": 404,
+    "most_frequent_id": 4518,
+    "most_frequent_count": 143250,
+    "picks_sha256": "c22630cfd748964fb1180a6afb55f17533eaaa864b3e939847ace3df0721dfb0"
+  },
+  "pure": {
+    "positions": 172032,
+    "correct": 211,
+    "parent_matches": 319,
+    "small_matches": 326,
+    "completed": 0,
+    "parent_exact": 0,
+    "distinct_tokens": 436,
+    "most_frequent_id": 4518,
+    "most_frequent_count": 141304,
+    "picks_sha256": "74201da6210333ec4c4203284ab13ae3f155441e0235d8c552ea8c313eba34e9"
+  },
+  "vectors": {
+    "positions": 172032,
+    "correct": 33876,
+    "parent_matches": 53449,
+    "small_matches": 57016,
+    "completed": 0,
+    "parent_exact": 0,
+    "distinct_tokens": 3526,
+    "most_frequent_id": 279,
+    "most_frequent_count": 21266,
+    "picks_sha256": "e21af673dbdb63c927a45758a6e07564e5c316d770aa379c555214e25dbb2a71"
+  },
+  "direct": {
+    "positions": 172032,
+    "correct": 48832,
+    "parent_matches": 78782,
+    "small_matches": 82685,
+    "completed": 0,
+    "parent_exact": 0,
+    "distinct_tokens": 6529,
+    "most_frequent_id": 279,
+    "most_frequent_count": 21048,
+    "picks_sha256": "723b50ba6666b17f7fc6ce28304e75874fee612398dc7793a53baaf387052654"
+  },
+  "spike": {
+    "positions": 172032,
+    "correct": 48736,
+    "parent_matches": 78617,
+    "small_matches": 82538,
+    "completed": 0,
+    "parent_exact": 0,
+    "distinct_tokens": 6514,
+    "most_frequent_id": 279,
+    "most_frequent_count": 20854,
+    "picks_sha256": "d0169d71b2fd5681e0882c2a721a771782d0692a951f85302438325035ace6cf"
+  }
+}

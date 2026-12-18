@@ -20,6 +20,7 @@ from bundle import files
 from family_sample import header, read, sample
 from generator import budget, LIMIT
 from generator_chat import marker_rows, protect
+from parent_vq import allocation, butterfly, MARKERS, members, overhead, pack
 from spike_update import emit, routing, Factors, read_features
 
 
@@ -49,6 +50,33 @@ class Family(unittest.TestCase):
             self.assertEqual(model.read_bytes(), prefix+b'X000Y111Z222W333')
             with self.assertRaises(ValueError):
                 marker_rows(model, [4])
+
+    def test_parent_packing(self):
+        rng = np.random.default_rng(37)
+        for bits in range(1, 17):
+            v = rng.integers(0, 1 << bits, size=8*31)
+            raw = pack(v, bits)
+            self.assertEqual(len(raw), bits*31)
+            word = int.from_bytes(raw, 'little')
+            self.assertEqual(list(v), [(word >> (i*bits)) & ((1 << bits)-1) for i in range(len(v))])
+        with self.assertRaises(ValueError):
+            pack([0, 1, 2, 3, 4, 5, 6, 8], 3)
+        w = torch.arange(-256, 256, dtype=torch.float32).reshape(2, 256)
+        self.assertTrue(torch.equal(butterfly(butterfly(w)), w*128))
+
+    def test_parent_budget(self):
+        rows = np.arange(1, 151937)
+        tokens = dict(frequency=rows, mass=rows, top=rows)
+        for budget in (46668229, 46555293):
+            widths = allocation(tokens, budget)
+            self.assertTrue((widths[list(MARKERS)] == 16).all())
+            self.assertEqual(widths[-1], 4)
+            self.assertEqual(widths[0], 1)
+            size = 68+3*len(rows)+int(widths.sum())*192
+            self.assertTrue(size <= budget < size+192)
+        self.assertEqual(overhead(members('spike')), 626)
+        self.assertEqual(overhead(members('pure')), 426)
+        self.assertNotIn('network.bin', members('direct'))
 
     def test_signed_pooling(self):
         keys = np.tile(np.arange(16, dtype=np.uint32)*2+1, (128, 1))
