@@ -610,11 +610,12 @@ void fitNeuron(const Options& o,const Source& src,Source* targets) {
         save(o,all,d,false);
         d.books.clear();d.books.resize(keys);
     }
-    if(o.command=="hierarchy") {
+    if(o.command=="hierarchy" || o.command=="rate") {
         shareCenters(all);
         traverse(o,all);
         pulseScales(all);
-        fitBits(o,src,all,d);
+        if(o.command=="rate") fitRate(o,src,all,d);
+        else fitBits(o,src,all,d);
         return;
     }
     traverse(o,all);
@@ -660,7 +661,7 @@ void fitNeuron(const Options& o,const Source& src,Source* targets) {
 void readNeuron(const Options& o,Source& src,u32 seed) {
     auto all=shapes(src,seed);
     auto packets=blocks(all);
-    if(o.mode=="bits" || o.mode=="local") {
+    if(o.mode=="bits" || o.mode=="local" || o.mode=="rate" || o.mode=="tuned") {
         readBits(o,src,all,packets,seed);
         return;
     }

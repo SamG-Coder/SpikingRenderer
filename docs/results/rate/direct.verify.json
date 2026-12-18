@@ -1,0 +1,13 @@
+{
+  "mode": "direct",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "vectors.bf16",
+    "direct.nrn"
+  ],
+  "payload_bytes": 300439976,
+  "zip_bytes": 300440382,
+  "zip_sha256": "a76896c869a721582a20e2ea0958ebaf5a2b944f4aab0b45044a27408e887095",
+  "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089"
+}

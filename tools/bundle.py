@@ -11,11 +11,11 @@ from pathlib import Path
 
 
 def files(mode):
-    if not re.fullmatch(r'dual|(?:(?:pair|flat)[4-8]|(?:spatial|scalar)[7-9]|neuron|pulse|direct|static|bits|local)(?:-kl)?', mode):
+    if not re.fullmatch(r'dual|(?:(?:pair|flat)[4-8]|(?:spatial|scalar)[7-9]|neuron|pulse|direct|static|bits|local|tuned|rate)(?:-kl)?', mode):
         raise ValueError(f'Unknown bundle mode {mode}')
     base = mode.removesuffix('-kl')
     paths = ['layout.bin', 'seed.txt', mode+'.bf16' if mode != base else 'vectors.bf16']
-    if base in ('neuron','pulse','direct','static','bits','local'):
+    if base in ('neuron','pulse','direct','static','bits','local','tuned','rate'):
         return paths + [base+'.nrn'] + (['network.bin'] if base!='direct' else [])
     if base.startswith(('spatial', 'scalar')):
         return paths + [base+'.asd'] + (['network.bin'] if base.startswith('spatial') else [])

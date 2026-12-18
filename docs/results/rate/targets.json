@@ -1,0 +1,13 @@
+{
+  "step": 0.00094,
+  "cut": 0.0,
+  "embed_offset": -0.45,
+  "mlp_offset": 0.3,
+  "damp": 0.035,
+  "windows": 1024,
+  "validation_positions": 16384,
+  "matches": 15907,
+  "validation_kl": 0.008740549485082738,
+  "gap_median": 0.04835808277130127,
+  "gap_mean": 0.07926364988088608
+}

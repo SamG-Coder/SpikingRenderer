@@ -1,0 +1,14 @@
+{
+  "mode": "tuned",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "vectors.bf16",
+    "tuned.nrn",
+    "network.bin"
+  ],
+  "payload_bytes": 298599279,
+  "zip_bytes": 298599781,
+  "zip_sha256": "f2f1e8b20357f489cc1b7c9c92c31ef28687850f233548cc95f362c6eeb29cfd",
+  "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089"
+}

@@ -1,0 +1,10 @@
+{
+  "step": 0.000632,
+  "floor": 0.002,
+  "smoothing": 0.95,
+  "damping": 0.032,
+  "training_positions": 131072,
+  "validation_positions": 4096,
+  "validation_matches": 4024,
+  "validation_kl": 0.001980913686566055
+}

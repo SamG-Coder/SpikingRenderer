@@ -62,9 +62,32 @@ with tempfile.TemporaryDirectory() as temp:
     run('hierarchy','--dir',hr,'--model',hs,'--targets',src,'--steps','20',fail=True)
     run('hierarchy','--dir',hr,'--model',hs,'--targets',targets,'--steps','20',
         '--controls','1','--seed','73','--width','193','--height','137')
+    # A signed permutation between the two layers. A same-row predictor
+    # sees independent signs, whereas learned routing should recover all.
+    rr=root/'rate'
+    prior=b''.join((b'\x80\xbc' if v&1 else b'\x80\x3c') for v in pattern)
+    next_rows=bytearray(prior[256:]+prior[:256])
+    for j in range(1,len(next_rows),2):
+        next_rows[j]^=128
+    shifted=prefix+next_rows+prior+raw[-256:]
+    targets.write_bytes(shifted)
+    run('rate','--dir',rr,'--model',hs,'--targets',targets,'--steps','20',
+        '--controls','1','--seed','73','--width','193','--height','137')
     hs.unlink()
     targets.unlink()
     src.unlink()
+    (rr/'xyz.fp16').unlink()
+    assert (rr/'rate.nrn').stat().st_size < (rr/'tuned.nrn').stat().st_size
+    assert (rr/'matches.csv').read_text().splitlines()[1].split(',')[3:5]==['2048','2048']
+    losses=[int(x.split(',')[-2]) for x in (rr/'learning.csv').read_text().splitlines()[1:]]
+    assert len(losses)==11 and min(losses)==(rr/'tuned.nrn').stat().st_size
+    for mode in ('rate','tuned','bits','direct'):
+        run('recover','--dir',rr,'--mode',mode,'--error-map',str(int(mode=='rate')))
+        assert (rr/(mode+'.safetensors')).read_bytes()==shifted
+    (rr/'rate.nrn').write_bytes((rr/'rate.nrn').read_bytes()[:-1])
+    run('recover','--dir',rr,'--mode','rate',fail=True)
+    (rr/'rate.nrn').write_bytes((rr/'tuned.nrn').read_bytes())
+    run('recover','--dir',rr,'--mode','rate',fail=True)
     run('recover','--dir',hr,'--mode','bits','--error-map','1')
     error_map=struct.unpack('<'+str(rows)+'H',(hr/'bits.errors').read_bytes())
     assert error_map[-1]==65535 and max(error_map[:-1])<=2048

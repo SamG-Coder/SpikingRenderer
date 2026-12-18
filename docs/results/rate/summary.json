@@ -1,0 +1,267 @@
+{
+  "passed": false,
+  "checks": {
+    "rate": {
+      "zip_bytes": 298589124,
+      "combined": {
+        "positions": 172032,
+        "matches": 167178,
+        "percent": 97.17843191964286,
+        "window_bootstrap_95_percent": [
+          97.09647042410714,
+          97.26213727678571
+        ]
+      },
+      "by_group": {
+        "held-out": {
+          "positions": 8192,
+          "matches": 7988,
+          "percent": 97.509765625,
+          "window_bootstrap_95_percent": [
+            97.1923828125,
+            97.8271484375
+          ]
+        },
+        "replication": {
+          "positions": 32768,
+          "matches": 31874,
+          "percent": 97.271728515625,
+          "window_bootstrap_95_percent": [
+            97.0855712890625,
+            97.45796203613281
+          ]
+        },
+        "confirmation": {
+          "positions": 32768,
+          "matches": 31838,
+          "percent": 97.161865234375,
+          "window_bootstrap_95_percent": [
+            96.95121765136719,
+            97.369384765625
+          ]
+        },
+        "fresh": {
+          "positions": 65536,
+          "matches": 63642,
+          "percent": 97.1099853515625,
+          "window_bootstrap_95_percent": [
+            96.9818115234375,
+            97.23358154296875
+          ]
+        },
+        "reserved": {
+          "positions": 32768,
+          "matches": 31836,
+          "percent": 97.15576171875,
+          "window_bootstrap_95_percent": [
+            96.9573974609375,
+            97.3480224609375
+          ]
+        }
+      },
+      "original_1088_windows": {
+        "positions": 139264,
+        "matches": 135342,
+        "percent": 97.18376608455883,
+        "window_bootstrap_95_percent": [
+          97.09399055032169,
+          97.27280560661765
+        ]
+      },
+      "passed": false,
+      "exact_replies": 4,
+      "prompts": 24
+    },
+    "rate-kl": {
+      "zip_bytes": 298589124,
+      "combined": {
+        "positions": 172032,
+        "matches": 166990,
+        "percent": 97.06914992559523,
+        "window_bootstrap_95_percent": [
+          96.98428199404762,
+          97.15285528273809
+        ]
+      },
+      "by_group": {
+        "held-out": {
+          "positions": 8192,
+          "matches": 7979,
+          "percent": 97.39990234375,
+          "window_bootstrap_95_percent": [
+            97.021484375,
+            97.76611328125
+          ]
+        },
+        "replication": {
+          "positions": 32768,
+          "matches": 31825,
+          "percent": 97.1221923828125,
+          "window_bootstrap_95_percent": [
+            96.942138671875,
+            97.3052978515625
+          ]
+        },
+        "confirmation": {
+          "positions": 32768,
+          "matches": 31827,
+          "percent": 97.1282958984375,
+          "window_bootstrap_95_percent": [
+            96.917724609375,
+            97.3388671875
+          ]
+        },
+        "fresh": {
+          "positions": 65536,
+          "matches": 63549,
+          "percent": 96.96807861328125,
+          "window_bootstrap_95_percent": [
+            96.8353271484375,
+            97.10235595703125
+          ]
+        },
+        "reserved": {
+          "positions": 32768,
+          "matches": 31810,
+          "percent": 97.076416015625,
+          "window_bootstrap_95_percent": [
+            96.8780517578125,
+            97.2686767578125
+          ]
+        }
+      },
+      "original_1088_windows": {
+        "positions": 139264,
+        "matches": 135180,
+        "percent": 97.06744025735294,
+        "window_bootstrap_95_percent": [
+          96.97481043198529,
+          97.16007008272058
+        ]
+      },
+      "passed": false
+    },
+    "quality/rate": {
+      "zip_bytes": 339034693,
+      "combined": {
+        "positions": 172032,
+        "matches": 168743,
+        "percent": 98.08814639136905,
+        "window_bootstrap_95_percent": [
+          98.02013578869048,
+          98.15615699404762
+        ]
+      },
+      "by_group": {
+        "held-out": {
+          "positions": 8192,
+          "matches": 8032,
+          "percent": 98.046875,
+          "window_bootstrap_95_percent": [
+            97.7294921875,
+            98.37646484375
+          ]
+        },
+        "replication": {
+          "positions": 32768,
+          "matches": 32157,
+          "percent": 98.1353759765625,
+          "window_bootstrap_95_percent": [
+            97.998046875,
+            98.272705078125
+          ]
+        },
+        "confirmation": {
+          "positions": 32768,
+          "matches": 32141,
+          "percent": 98.0865478515625,
+          "window_bootstrap_95_percent": [
+            97.9248046875,
+            98.2391357421875
+          ]
+        },
+        "fresh": {
+          "positions": 65536,
+          "matches": 64258,
+          "percent": 98.0499267578125,
+          "window_bootstrap_95_percent": [
+            97.94158935546875,
+            98.15826416015625
+          ]
+        },
+        "reserved": {
+          "positions": 32768,
+          "matches": 32155,
+          "percent": 98.1292724609375,
+          "window_bootstrap_95_percent": [
+            97.9705810546875,
+            98.291015625
+          ]
+        }
+      },
+      "original_1088_windows": {
+        "positions": 139264,
+        "matches": 136588,
+        "percent": 98.07846966911765,
+        "window_bootstrap_95_percent": [
+          98.00522748161765,
+          98.15029368681066
+        ]
+      },
+      "passed": false,
+      "exact_replies": 10,
+      "prompts": 24
+    }
+  },
+  "bytes": {
+    "direct": 300440382,
+    "baseline/bits": 298779973,
+    "bits": 298781743,
+    "tuned": 298599781,
+    "rate": 298589124,
+    "rate-kl": 298589124,
+    "quality/rate": 339034693
+  },
+  "fit": {
+    "first_bytes": 298523425,
+    "min_bytes": 298341441,
+    "best": {
+      "iteration": "9",
+      "leak": "0.5",
+      "threshold": "2.4",
+      "decay": "0.035",
+      "cut": "0.22",
+      "center": "0.36",
+      "bytes": "298341441",
+      "best_bytes": "298341441"
+    },
+    "matched_rows": 4287,
+    "reassigned_rows": 4275,
+    "route_bytes": 21773,
+    "decisions": 3146054629,
+    "wrong": 932509627
+  },
+  "quality_fit": {
+    "first_bytes": 339044874,
+    "min_bytes": 338787316,
+    "best": {
+      "iteration": "9",
+      "leak": "0.5",
+      "threshold": "2.4",
+      "decay": "0.035",
+      "cut": "0.22",
+      "center": "0.36",
+      "bytes": "338787316",
+      "best_bytes": "338787316"
+    },
+    "matched_rows": 4469,
+    "reassigned_rows": 4455,
+    "route_bytes": 22683,
+    "decisions": 3460519581,
+    "wrong": 1090982821
+  },
+  "savings_over_direct": 1851258,
+  "savings_over_previous_codec": 190849,
+  "tuning_savings": 181962,
+  "link_savings": 10657
+}

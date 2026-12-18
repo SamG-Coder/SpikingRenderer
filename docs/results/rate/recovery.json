@@ -1,0 +1,91 @@
+{
+  "probe_sha256": "94a6b5ccacc9362b72f557d0800354dafc58741734995ecbc24a964e84214747",
+  "original": {
+    "development": {
+      "tokens": 650,
+      "correct": 356,
+      "agreement": 650,
+      "mean_kl": 0.0,
+      "nll": 2.2122762203216553
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 189,
+      "agreement": 340,
+      "mean_kl": 0.0,
+      "nll": 2.1671407222747803
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 545,
+      "agreement": 990,
+      "mean_kl": 0.0,
+      "nll": 2.196775436401367
+    }
+  },
+  "rate": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 25812125,
+        "exact_fraction": 0.05224779948199711,
+        "sign_fraction": 0.9174650921130802,
+        "cosine": 0.9940848085485274,
+        "relative_l2": 0.10904616785619403,
+        "rmse": 0.004248548059786032,
+        "mae": 0.0018402373856418676
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 25740573,
+        "exact_fraction": 0.05211051427972839,
+        "sign_fraction": 0.9174531366446389,
+        "cosine": 0.9750631918486135,
+        "relative_l2": 0.22575657024622164,
+        "rmse": 0.004248855757124553,
+        "mae": 0.0018405039504270217
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 357,
+      "agreement": 631,
+      "mean_kl": 0.010720347985625267,
+      "nll": 2.2162225246429443
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 180,
+      "agreement": 308,
+      "mean_kl": 0.07342052459716797,
+      "nll": 2.249035596847534
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 537,
+      "agreement": 939,
+      "mean_kl": 0.03225374221801758,
+      "nll": 2.227491617202759
+    }
+  }
+}

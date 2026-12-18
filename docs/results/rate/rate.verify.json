@@ -1,0 +1,14 @@
+{
+  "mode": "rate",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "vectors.bf16",
+    "rate.nrn",
+    "network.bin"
+  ],
+  "payload_bytes": 298588624,
+  "zip_bytes": 298589124,
+  "zip_sha256": "ba2ce436dbac26b09f6eea9498d2ff8be0f81772780aa74a29234c759c4c5137",
+  "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089"
+}

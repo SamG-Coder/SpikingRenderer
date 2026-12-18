@@ -193,6 +193,28 @@ __global__ void loss(const float* pred,const float* sorted,const float* ref,cons
     dy[b*chunk+i]=__float2half((pred[b*chunk+i]-target)/chunk);
 }
 
+// In rate mode the LIF bottleneck also learns the variance used to code
+// weights. Differentiate Gaussian negative log likelihood in bits per
+// weight through the reconstructed RMS. The hard rANS pass then optimizes
+// the causal spike dynamics against real encoded byte counts.
+__global__ void rateGradient(const float* pred,const float* sorted,const float* ref,
+                             const float* scale,half* dy,int rows,int start) {
+    __shared__ float actual[chunk],estimate[chunk];
+    int b=blockIdx.x,i=threadIdx.x;
+    float x=sorted[rowIndex(b,start,rows,Split::Train)*chunk+i];
+    float y=ref[i]+scale[b]*pred[b*chunk+i];
+    actual[i]=x*x;estimate[i]=y*y;
+    __syncthreads();
+    for(int n=chunk/2;n;n/=2) {
+        if(i<n) {actual[i]+=actual[i+n];estimate[i]+=estimate[i+n];}
+        __syncthreads();
+    }
+    float var=estimate[0]/chunk+1.e-8f;
+    float grad=(1.f-actual[0]/chunk/var)*y*scale[b]*1.442695f/var;
+    int pos=b*chunk+i;
+    dy[pos]=__float2half(float(dy[pos])+.35f*fminf(5.f,fmaxf(-5.f,grad))/chunk);
+}
+
 // Pair neighboring batch entries (independent sampled chunks) and compare
 // overlap of their projected Gaussian splats with similarity in weight space.
 // Each principal camera suppresses one coordinate. No target positions.
@@ -340,6 +362,8 @@ void train(const Options& o,const float* sorted,int rows,half* points) {
     evaluate(net,sorted,rows,16);
     for(int i=1;i<=o.steps;++i) {
         net.forward(sorted,rows,(i-1)*batch,Split::Train);
+        if(o.command=="rate")
+            rateGradient<<<batch,chunk>>>(net.pred.p,sorted,net.reference.p,net.scale.p,net.dy.p,rows,(i-1)*batch);
         net.trainStep(i,o.steps,sorted,rows);
         if (i%std::max(1,o.steps/4)==0 || i==o.steps) {
             std::cout<<"Step "<<i;
@@ -362,6 +386,53 @@ void decode(const Options& o,const half* points,int rows,float* sorted) {
         finish<<<std::min(batch,rows-i),chunk>>>(net.pred.p,net.reference.p,sorted+i*chunk,mode);
     }
     GPU(cudaDeviceSynchronize());
+}
+
+// Fit a signed nearest-neuron map. Each row is the bipolar sign response
+// of a projection across its inputs. Search all predecessors in WMMA tiles.
+// Return just an index per neuron. The encoder learns polarity and strength
+// with the binary coder, which also rejects matches costing too many bits.
+__global__ void bestNeuron(const float* similarity,u32* ids,u32 n,u32 stride) {
+    u32 row=blockIdx.x,lane=threadIdx.x;
+    __shared__ float score[128];
+    __shared__ u32 best[128];
+    score[lane]=-1.f;best[lane]=0;
+    for(u32 i=lane;i<n;i+=128) {
+        float x=fabsf(similarity[row*stride+i]);
+        if(x>score[lane]) {score[lane]=x;best[lane]=i;}
+    }
+    __syncthreads();
+    for(int d=64;d;d/=2) {
+        if(lane<d && (score[lane+d]>score[lane] ||
+            (score[lane+d]==score[lane] && best[lane+d]<best[lane]))) {
+            score[lane]=score[lane+d];best[lane]=best[lane+d];
+        }
+        __syncthreads();
+    }
+    if(!lane) ids[row]=best[0];
+}
+std::vector<u32> matchSigns(const uint16_t* current,const uint16_t* previous,u32 rows,u32 columns) {
+    constexpr u32 tile=256;
+    u32 stride=(rows+15)&~15u;
+    std::vector<half> signs(size_t(stride)*columns,__float2half(0.f));
+    Buffer<half> a(signs.size()),b(signs.size());
+    auto pack=[&](const uint16_t* input,Buffer<half>& buffer){
+        for(size_t i=0;i<size_t(rows)*columns;++i)
+            signs[i]=__float2half((input[i]&32768)?-1.f:1.f);
+        buffer.upload(signs.data());
+    };
+    pack(current,a);pack(previous,b);
+    Buffer<float> similarity(tile*stride);
+    Buffer<u32> ids(stride);
+    for(u32 r=0;r<stride;r+=tile) {
+        u32 n=std::min(tile,stride-r);
+        product<false,true>(a.p+size_t(r)*columns,b.p,similarity.p,n,stride,columns);
+        bestNeuron<<<n,128>>>(similarity.p,ids.p+r,rows,stride);
+        GPU(cudaGetLastError());
+    }
+    auto out=ids.read();
+    out.resize(rows);
+    return out;
 }
 
 void testNetwork() {

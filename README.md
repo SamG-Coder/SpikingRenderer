@@ -4,6 +4,12 @@ SpikingRenderer is a C++ and CUDA experiment in compressing Qwen weights with sp
 
 [Quick start](#quick-start) · [Benchmark report](HIERARCHY.md) · [MIT license](LICENSE)
 
+## Learned neuron matching and compressed size
+
+[Experiment report](RATE.md) · [Measurements](docs/results/rate/summary.json) · [Rate viewer](ViewRate.cmd)
+
+The native encoder trains spiking dynamics by measuring complete compressed streams. It learns which neurons in the previous layer help predict weight signs and charges the storage cost of each match. On 172,032 held-out next-token predictions, the 298.59 MB archive matched Qwen 97.18% of the time. A higher-precision version reached 98.09% at 339.03 MB. Neither run met both targets together.
+
 ## Hierarchical and cross-layer bit prediction
 
 [Open the viewer](ViewHierarchy.cmd) · [Watch the orbit](docs/results/hierarchy/orbit.mp4) · [Results and recovery instructions](HIERARCHY.md) · [Archive manifest](docs/results/hierarchy/bits.verify.json)

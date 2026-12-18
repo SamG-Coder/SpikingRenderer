@@ -106,7 +106,7 @@ static void fitModel(const Options& o) {
     Source src=readSource(o.input,header);
     int rows=int(src.bf16.size()/chunk);
     std::cout<<src.tensors.size()<<" tensors | "<<src.bf16.size()<<" BF16 weights | "<<rows<<" points\n";
-    if (o.command=="neuron" || o.command=="hierarchy") {
+    if (o.command=="neuron" || o.command=="hierarchy" || o.command=="rate") {
         fs::create_directories(o.dir);
         writeSource(o.dir+"/layout.bin",header);
         std::ofstream seed(o.dir+"/seed.txt");seed<<o.seed;seed.close();
@@ -241,13 +241,14 @@ static Options parse(int argc, char** argv) {
     Options o;
     o.command = argc>1 ? argv[1] : "--help";
     if (o.command=="--help" || o.command=="help") return o;
-    bool fitting=o.command=="train" || o.command=="pair" || o.command=="adaptive" || o.command=="neuron" || o.command=="hierarchy";
+    bool fitting=o.command=="train" || o.command=="pair" || o.command=="adaptive" || o.command=="neuron" || o.command=="hierarchy" || o.command=="rate";
     if(o.command=="neuron") o.dir="out/neuron";
     if(o.command=="hierarchy") o.dir="out/hierarchy";
+    if(o.command=="rate") o.dir="out/rate";
     if (o.command=="adaptive") o.dir="out/adaptive";
     if (o.command=="pair") o.dir="out/dual";
     require(o.command=="recover" || fitting || o.command=="render" || o.command=="view" || o.command=="test",
-            "Use train, pair, adaptive, neuron, hierarchy, recover, render, view or test");
+            "Use train, pair, adaptive, neuron, hierarchy, rate, recover, render, view or test");
     if (o.command=="view") {
         o.width=1280; o.height=800; o.zoom=0.84f; o.frames=0;
     }
@@ -267,8 +268,8 @@ static Options parse(int argc, char** argv) {
             return u32(n);
         };
         if (key=="--model" && fitting) o.input=v;
-        else if(key=="--quantum" && (o.command=="neuron" || o.command=="hierarchy")) o.quantum=float(number());
-        else if(key=="--targets" && o.command=="hierarchy") o.targets=v;
+        else if(key=="--quantum" && (o.command=="neuron" || o.command=="hierarchy" || o.command=="rate")) o.quantum=float(number());
+        else if(key=="--targets" && (o.command=="hierarchy" || o.command=="rate")) o.targets=v;
         else if (key=="--dir") o.dir=v;
         else if (key=="--controls" && fitting) o.controls=integer(0,1)!=0;
         else if (key=="--distilled" && o.command=="recover") o.distilled=integer(0,1)!=0;
@@ -277,7 +278,7 @@ static Options parse(int argc, char** argv) {
         else if (key=="--head" && o.command=="recover") o.head=integer(0,1)!=0;
         else if (key=="--compare" && (o.command=="view" || o.command=="render")) o.compare=integer(0,1)!=0;
         else if (key=="--allocation" && (o.command=="view" || o.command=="render")) {
-            require(v=="bits" || v=="pulse" || (spatialMode(v) && v.rfind("spatial",0)==0),"Expected bits, pulse, spatial7, spatial8 or spatial9");
+            require(v=="bits" || v=="rate" || v=="pulse" || (spatialMode(v) && v.rfind("spatial",0)==0),"Expected bits, rate, pulse, spatial7, spatial8 or spatial9");
             o.allocation=v;
         }
         else if (key=="--color" && (v=="tensor" || v=="xyz")) o.tensorColors=v=="tensor";
@@ -305,7 +306,7 @@ static Options parse(int argc, char** argv) {
     if (o.image.empty()) o.image=o.dir+(o.compare ? "/comparison.png" : "/render.png");
     require(fs::path(o.image).extension()==".png","Use .png for frames");
     require(o.quantum>0 && o.quantum<1,"Invalid quantization step");
-    require(!o.errorMap || o.mode=="bits","The error map requires --mode bits");
+    require(!o.errorMap || o.mode=="bits" || o.mode=="rate","The error map requires --mode bits or rate");
     require(!o.distilled || (pairMode(o.mode) && o.mode!="dual") || spatialMode(o.mode) || neuronMode(o.mode),"Unsupported distilled mode");
     require(!(o.exportCells || o.head) || (spatialMode(o.mode) && o.mode.rfind("spatial",0)==0),
             "The spatial head and training IDs require a spatial mode");
@@ -323,6 +324,8 @@ int entry(int argc, char** argv) {
                      "SpikingRenderer pair [--dir out/dual] [--controls 1] [options]\n"
                      "SpikingRenderer adaptive [--dir out/adaptive] [--controls 1] [options]\n"
                      "SpikingRenderer neuron [--dir out/neuron] [--controls 1] [--quantum 0.00036]\n"
+                     "SpikingRenderer rate [--dir out/rate] [--targets file.safetensors] [--controls 1]\n"
+                     "SpikingRenderer recover --dir out/rate --mode rate|tuned|bits|direct [--error-map 1]\n"
                      "SpikingRenderer hierarchy [--dir out/hierarchy] [--controls 1] [--targets file.safetensors]\n"
                      "SpikingRenderer recover --dir out/hierarchy --mode bits|local|direct [--distilled 1]\n"
                      "SpikingRenderer recover --dir out/neuron --mode neuron|pulse|direct|static [--distilled 1]\n"
@@ -334,7 +337,7 @@ int entry(int argc, char** argv) {
                      "Options: --model file.safetensors --dir out/learned --seed 42 --color xyz|tensor\n"
                      "         --out out/learned/render.png --width 1920 --height 1200 --exposure 1 --compare 1\n"
                      "         --allocation spatial8 (compare learned positions with adaptive coding rates)\n"
-                     "         --error-map 1 (recover --mode bits) then --allocation bits (render or view)\n"
+                     "         --error-map 1 (recover --mode bits or rate) then --allocation bits or rate (render or view)\n"
                      "         --allocation pulse (compare learned positions with prediction hits)\n"
                      "         --angle 0 (degrees) --zoom 1 --frames 1 (use >1 for a full orbit)\n";
         return 0;
@@ -350,7 +353,7 @@ int entry(int argc, char** argv) {
         return 0;
     }
     auto start = std::chrono::steady_clock::now();
-    if (o.command=="train" || o.command=="pair" || o.command=="adaptive" || o.command=="neuron" || o.command=="hierarchy") fitModel(o);
+    if (o.command=="train" || o.command=="pair" || o.command=="adaptive" || o.command=="neuron" || o.command=="hierarchy" || o.command=="rate") fitModel(o);
     else if (o.command=="recover") recover(o);
     else present(o);
     std::cout << "Total: " << std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count() << " s\n";

@@ -9,7 +9,8 @@ import numpy as np
 from distill import ORIGINAL, model, restore, scores, windows, corpus, starts
 
 
-def replication(n,confirmation=False,fresh=False):
+def replication(n,confirmation=False,fresh=False,reserved=False):
+    fresh=fresh or reserved
     ids = corpus('test')
     first = starts(ids,64)
     candidates = np.arange(0,len(ids)-128,129)
@@ -21,7 +22,11 @@ def replication(n,confirmation=False,fresh=False):
         chosen = np.random.default_rng(87129).choice(safe,256 if fresh else n,replace=False)
         if fresh:
             first = np.concatenate([first,chosen])
-            chosen = np.random.default_rng(499287).choice(np.setdiff1d(safe,chosen),n,replace=False)
+            safe = np.setdiff1d(safe,chosen)
+            chosen = np.random.default_rng(499287).choice(safe,512 if reserved else n,replace=False)
+            if reserved:
+                first = np.concatenate([first,chosen])
+                chosen = np.random.default_rng(270817).choice(np.setdiff1d(safe,chosen),n,replace=False)
     assert np.diff(np.sort(np.concatenate([chosen,first]))).min() >= 129
     return torch.from_numpy(ids[chosen[:,None]+np.arange(129)]).cuda(),chosen.tolist()
 
@@ -34,20 +39,21 @@ def main():
     parser.add_argument('--modes',nargs='+',required=True)
     parser.add_argument('--report',default='held-out.json')
     group=parser.add_mutually_exclusive_group()
+    group.add_argument('--reserved',action='store_true',help='Exclude all 1,088 previous windows')
     group.add_argument('--replicate',action='store_true')
     group.add_argument('--fresh',action='store_true',help='Exclude all 576 previously tested windows')
     group.add_argument('--confirm',action='store_true',help='Exclude both prior samples of 64 and 256 windows')
     args=parser.parse_args()
     torch.set_float32_matmul_precision('highest')
-    if args.replicate or args.confirm or args.fresh:
-        tokens,offsets=replication(args.windows,args.confirm,args.fresh)
+    if args.replicate or args.confirm or args.fresh or args.reserved:
+        tokens,offsets=replication(args.windows,args.confirm,args.fresh,args.reserved)
     else:
         tokens=windows('test',args.windows)
     batches=tokens.split(2)
     digest=hashlib.sha256(tokens.cpu().numpy().tobytes()).hexdigest()
     report=dict(split='test', windows=len(tokens), input_sha256=digest, modes={})
-    if args.replicate or args.confirm or args.fresh:
-        report.update(offsets=offsets,excluded_original_windows=576 if args.fresh else 320 if args.confirm else 64)
+    if args.replicate or args.confirm or args.fresh or args.reserved:
+        report.update(offsets=offsets,excluded_original_windows=1088 if args.reserved else 576 if args.fresh else 320 if args.confirm else 64)
     net=model()
     teacher=[]
     reference=None

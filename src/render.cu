@@ -171,18 +171,18 @@ static void projectCloud(const Options& o,const half* points,int rows,Field* fie
         }
         Buffer<float> rates(rows+n);
         rates.upload(allocation->rates.data());
-        float target=o.allocation=="bits" ? -2.f : o.allocation=="pulse" ? -1.f : float(o.allocation.back()-'0');
+        float target=(o.allocation=="bits" || o.allocation=="rate") ? -2.f : o.allocation=="pulse" ? -1.f : float(o.allocation.back()-'0');
         paintRates<<<(rows+n+255)/256,256>>>(field,rates.p,rows,rows+n,target);
     }
 }
 
 void draw(const Options& o,const half* points,int rows,const half* orderPoints) {
     Allocation allocation;
-    if (o.allocation=="bits") {
-        std::ifstream file(o.dir+"/bits.errors",std::ios::binary);
+    if ((o.allocation=="bits" || o.allocation=="rate")) {
+        std::ifstream file(o.dir+"/"+o.allocation+".errors",std::ios::binary);
         std::vector<uint16_t> errors(rows);
         file.read(reinterpret_cast<char*>(errors.data()),rows*sizeof(uint16_t));
-        require(file && file.peek()==EOF,"Run recover --mode bits --error-map 1 first");
+        require(file && file.peek()==EOF,"Run recover with --error-map 1 first");
         allocation.rates.reserve(rows);
         for(auto count:errors) {
             require(count<=16*chunk || count==65535,"Invalid bit map");

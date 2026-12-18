@@ -72,9 +72,10 @@ inline void require(bool ok, const std::string& message) {
 constexpr int xyz = 3, detailBytes = 70;
 void prepare(const Source&, u32 seed, float* sorted, uint8_t* order, bool grouped=false);
 void fitNeuron(const Options&,const Source&,Source* targets=nullptr);
+std::vector<u32> matchSigns(const uint16_t* current,const uint16_t* previous,u32 rows,u32 columns);
 void readNeuron(const Options&,Source&,u32 seed);
 inline bool neuronMode(const std::string& name){
-    return name=="neuron" || name=="pulse" || name=="direct" || name=="static" || name=="bits" || name=="local";
+    return name=="neuron" || name=="pulse" || name=="direct" || name=="static" || name=="bits" || name=="local" || name=="rate" || name=="tuned";
 }
 void packOrder(const std::string&, const Buffer<uint8_t>&);
 void unpackOrder(const std::string&, Buffer<uint8_t>&);

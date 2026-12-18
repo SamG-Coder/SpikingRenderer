@@ -70,7 +70,7 @@ void view(const Options& o, Camera initial, const Frame& render) {
     int w=std::min(o.width,GetSystemMetrics(SM_CXSCREEN)*4/5);
     int h=std::min(o.height,GetSystemMetrics(SM_CYSCREEN)*4/5);
     HWND window=CreateWindowW(wc.lpszClassName,
-        o.allocation=="bits" ? L"SpikingRenderer   |   Left   Neuron chunks       Right   Bit errors per weight   |   Blue 1 or fewer   Gold 3.75 or more" :
+        (o.allocation=="bits" || o.allocation=="rate") ? L"SpikingRenderer   |   Left   Neuron chunks       Right   Bit errors per weight   |   Blue 1 or fewer   Gold 3.75 or more" :
         o.allocation=="pulse" ? L"SpikingRenderer   |   Left   Neuron chunks       Right   Prediction hit rate   |   Blue 0%   Gold 20% or higher" :
         !o.allocation.empty() ? L"SpikingRenderer   |   Left   Chunk positions       Right   Shared points and bits per weight   |   Blue low   Gold high" :
         o.compare ? L"SpikingRenderer   |   Left   XYZ weight distribution      Right   UVW rank order   |   Drag, scroll or press Space" :

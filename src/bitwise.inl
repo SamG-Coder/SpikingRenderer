@@ -49,8 +49,11 @@ struct Decision {
     Word left[2]{}; // P(bit=0) given prior-layer spike off / on
     Byte shift=0;
     bool split() const {return left[0]!=left[1];}
-    Range correction(int prior,int bit) const {
-        u32 prob=left[prior],prediction=prob<scale/2;
+    u32 zeroProbability(int prior,Word sign) const {
+        return (shift==15 && sign)?sign:left[prior];
+    }
+    Range correction(int prior,int bit,Word sign=0) const {
+        u32 prob=zeroProbability(prior,sign),prediction=prob<scale/2;
         u32 hit=prediction ? scale-prob : prob;
         return (bit^prediction) ? Range{hit,scale-hit} : Range{0,hit};
     }
@@ -87,18 +90,18 @@ struct BitTree {
         nodes.reserve(alphabet.size()-1);
         root=build(0,alphabet.size(),none);
     }
-    void encodeBitPath(Encoder& stream,Word v,int prior) const {
+    void encodeBitPath(Encoder& stream,Word v,int prior,Word sign=0) const {
         for(u32 i=parentOf[v];i!=none;i=nodes[i].parent) {
             auto& node=nodes[i];
-            stream.emit(node.correction(prior,(v>>node.shift)&1));
+            stream.emit(node.correction(prior,(v>>node.shift)&1,sign));
         }
     }
-    Word decodeBitPath(Decoder& stream,int prior,u32& errors) const {
+    Word decodeBitPath(Decoder& stream,int prior,u32& errors,Word sign=0) const {
         u32 n=root;
         if(n==none) throw std::runtime_error("Missing bit predictor");
         while(n<scale) {
             auto& node=nodes[n];
-            u32 prob=node.left[prior],prediction=prob<scale/2;
+            u32 prob=node.zeroProbability(prior,sign),prediction=prob<scale/2;
             u32 hit=prediction ? scale-prob : prob;
             u32 wrong=stream.slot()>=hit;
             stream.take(wrong ? Range{hit,scale-hit} : Range{0,hit});
@@ -187,21 +190,15 @@ void readTrees(std::istream& f,Trees& trees,bool cross) {
     }
 }
 
+#include "rate.inl"
+
 void saveBits(const Options& o,const Matrices& all,const Data& d,const Trees& trees,bool cross,
-              const std::vector<Stages>& stats) {
-    std::string name=cross?"bits":"local";
+              const std::vector<Stages>& stats,const RateModel* model=nullptr) {
+    std::string name=model?(model->linked?"rate":"tuned"):(cross?"bits":"local");
     auto path=o.dir+"/"+name+".nrn";
     std::ofstream f(path,std::ios::binary);
     std::ostringstream meta(std::ios::binary);
-    put(meta,bitMagic);put(meta,u32(cross));put(meta,u32(all.size()));put(meta,o.seed);put(meta,d.gates);
-    for(auto& m:all) {
-        put(meta,m.R);put(meta,m.C);put(meta,m.group);
-        meta.write(reinterpret_cast<const char*>(m.rows.data()),m.R);
-        meta.write(reinterpret_cast<const char*>(m.cols.data()),m.C);
-        put(meta,m.dictionary);
-        meta.write(reinterpret_cast<const char*>(m.routes.data()),m.routes.size());
-    }
-    writeTrees(meta,trees,cross);
+    writeBitMetadata(meta,o,all,d,trees,cross,model);
     std::string header=meta.str();
     writeBytes(f,Bytes(header.begin(),header.end()));
     uint64_t payload=0,weights=0;
@@ -230,63 +227,84 @@ void saveBits(const Options& o,const Matrices& all,const Data& d,const Trees& tr
              <<" | errors "<<wrong<<"/"<<decisions<<" branching bits | cross "<<conditioned<<std::endl;
 }
 void fitBits(const Options& o,const Source& src,const Matrices& all,Data& d) {
-    // Learn gains with the existing spatial model. Its categorical tables
-    // and all temporary calibration data are discarded before bit coding.
     fitGates(d,all);
     d.books.clear();
     for(auto& p:d.packets) {p.flags={};p.exceptions={};}
     Dependencies dep(src,all,d.packets,true);
-    std::vector<PairCount> counts(size_t(keys)*scale);
-    for(size_t i=0;i<all.size();++i) {
-        auto& m=all[i];
-        for(u32 r=0;r<m.R;++r) for(u32 c=0;c<m.C;++c) {
-            u32 pos=m.start+r*m.C+c;
-            int prior=priorSpike(all,dep.previous[i],d.words,r,c);
-            ++counts[size_t(d.keysByWeight[pos])*scale+d.words[pos]][prior];
-        }
-    }
     for(int pass=o.controls?0:1;pass<=1;++pass) {
         bool cross=pass==1;
         Trees trees(keys);
         std::vector<Stages> stats(keys);
-        parallel(keys,[&](size_t k){
-            auto& tree=trees[k];
-            auto hist=counts.data()+k*scale;
-            for(u32 v=0;v<scale;++v) if(hist[v][0] || hist[v][1]) tree.alphabet.push_back(Word(v));
-            tree.init(true);
-            if(tree.root!=none) trainNode(tree,tree.root,hist,cross,stats[k]);
-        });
-        parallel(d.packets.size(),[&](size_t pi){
-            auto& p=d.packets[pi];
-            auto& m=all[p.matrix];
-            u32 prev=cross?dep.previous[p.matrix]:none;
-            Encoder stream;
-            for(u32 j=p.last;j-->p.first;) {
-                u32 r=m.rowOrder[j],off=m.start+r*m.C;
-                for(u32 k=m.C;k-->0;) {
-                    u32 c=m.colOrder[k],pos=off+c;
-                    trees[d.keysByWeight[pos]].encodeBitPath(stream,d.words[pos],priorSpike(all,prev,d.words,r,c));
-                }
-            }
-            stream.finish();
-            p.exceptions=std::move(stream.bytes);
-            p.hash=2166136261u;
-            for(u32 j=p.first;j<p.last;++j) {
-                u32 off=m.start+m.rowOrder[j]*m.C;
-                for(u32 c:m.colOrder) p.hash=(p.hash^d.words[off+c])*16777619u;
-            }
-        });
+        rateTrees(d,all,dep,trees,stats,cross);
+        packRate(o,d,all,dep,trees,cross,nullptr);
         saveBits(o,all,d,trees,cross,stats);
     }
 }
 
+void fitRate(const Options& o,const Source& src,const Matrices& all,Data& d) {
+    fitGates(d,all);
+    d.books.clear();
+    for(auto& p:d.packets) {p.flags={};p.exceptions={};}
+    Dependencies dep(src,all,d.packets,true);
+    std::ofstream log(o.dir+"/learning.csv");
+    log<<"iteration,leak,threshold,decay,cut,center,bytes,best_bytes\n";
+    // Discrete coordinate descent on the actual rANS output. Search the
+    // discontinuous spike dynamics without a straight-through gradient.
+    // All other archive members have fixed lengths during this search.
+    Dynamics best;
+    uint64_t bestBytes=UINT64_MAX;
+    int iteration=0;
+    auto evaluate=[&](Dynamics dyn) {
+        RateModel model;
+        model.dyn=dyn;
+        rateKeys(d,all,model);
+        Trees trees(keys);
+        std::vector<Stages> stats(keys);
+        rateTrees(d,all,dep,trees,stats,true);
+        uint64_t bytes=packRate(o,d,all,dep,trees,true,&model);
+        if(!iteration && o.controls) saveBits(o,all,d,trees,true,stats);
+        if(bytes<bestBytes) {bestBytes=bytes;best=dyn;}
+        log<<iteration<<','<<dyn.leak<<','<<dyn.threshold<<','<<dyn.decay<<','<<dyn.cut<<','
+           <<dyn.center<<','<<bytes<<','<<bestBytes<<std::endl;
+        std::cout<<"Rate step "<<iteration++<<" measured "<<bytes<<" bytes | best "<<bestBytes<<std::endl;
+    };
+    evaluate(best);
+    auto search=[&](float Dynamics::*param,float a,float b){
+        auto trial=best;
+        trial.*param=a;evaluate(trial);
+        trial.*param=b;evaluate(trial);
+    };
+    search(&Dynamics::decay,.035f,.22f);
+    search(&Dynamics::leak,.1f,.8f);
+    search(&Dynamics::cut,.14f,.34f);
+    search(&Dynamics::threshold,2.4f,3.8f);
+    search(&Dynamics::center,.36f,.56f);
+    RateModel model;
+    model.dyn=best;
+    rateKeys(d,all,model);
+    Trees trees(keys);
+    std::vector<Stages> stats(keys);
+    rateTrees(d,all,dep,trees,stats,true);
+    if(o.controls) {
+        require(packRate(o,d,all,dep,trees,true,&model)==bestBytes,"Unstable byte loss");
+        saveBits(o,all,d,trees,true,stats,&model);
+    }
+    fitLinks(o,all,dep,d,trees,stats,model);
+    auto bytes=packRate(o,d,all,dep,trees,true,&model);
+    saveBits(o,all,d,trees,true,stats,&model);
+    require(bytes==std::filesystem::file_size(o.dir+"/rate.nrn"),"Incorrect measured rate");
+}
+
 void readBits(const Options& o,Source& src,Matrices& all,std::vector<Packet>& packets,u32 seed) {
-    bool cross=o.mode=="bits";
+    bool optimized=o.mode=="rate" || o.mode=="tuned";
+    bool cross=o.mode=="bits" || optimized;
+    RateModel model;
+    model.linked=o.mode=="rate";
     std::ifstream file(o.dir+"/"+o.mode+".nrn",std::ios::binary);
     Bytes header;
     readBytes(file,header,64u<<20);
     std::istringstream f(std::string(header.begin(),header.end()),std::ios::binary);
-    require(get<u32>(f)==bitMagic && get<u32>(f)==u32(cross) &&
+    require(get<u32>(f)==bitMagic && get<u32>(f)==(optimized?(model.linked?3u:2u):u32(cross)) &&
             get<u32>(f)==all.size() && get<u32>(f)==seed,"Bit stream header mismatch");
     auto gates=get<Gates>(f);
     for(auto g:gates) require(g<std::size(choices),"Invalid spike gain");
@@ -301,6 +319,8 @@ void readBits(const Options& o,Source& src,Matrices& all,std::vector<Packet>& pa
         require(bool(f),"Truncated neuron routes");
         expandCenters(m);
     }
+    Dependencies dep(src,all,packets,cross);
+    if(optimized) model.load(f,all,dep);
     Trees trees(keys);
     readTrees(f,trees,cross);
     require(f.peek()==EOF,"Trailing predictor metadata");
@@ -312,7 +332,6 @@ void readBits(const Options& o,Source& src,Matrices& all,std::vector<Packet>& pa
     require(file.peek()==EOF,"Trailing XOR data");
     traverse(o,all);
     pulseScales(all);
-    Dependencies dep(src,all,packets,cross);
     // Optional viewer data in the order of the original training cloud.
     // It is never read by the decoder and is excluded from the archive.
     std::vector<Word> errors;
@@ -337,15 +356,16 @@ void readBits(const Options& o,Source& src,Matrices& all,std::vector<Packet>& pa
             for(u32 c:m.colOrder) {
                 int level=band(m,r,c);
                 float gain=choices[gates[m.group*bands+level]];
-                int k=keyOf(m,level,state[c].readout(m,r,gain));
+                int k=keyOf(m,level,model.readout(state[c],m,r,gain));
                 int prior=priorSpike(all,dep.previous[p.matrix],src.bf16,r,c);
-                Word v=trees[k].decodeBitPath(stream,prior,wrong);
+                Word sign=model.predict(all,dep,src.bf16,p.matrix,r,c);
+                Word v=trees[k].decodeBitPath(stream,prior,wrong,sign);
                 if(o.errorMap && ++col%chunk==0) {
                     errors[starts[p.matrix][r]+col/chunk-1]=Word(wrong);
                     wrong=0;
                 }
                 src.bf16[off+c]=v;
-                state[c].fire(value(v),m.drive[r]);
+                model.fire(state[c],value(v),m.drive[r]);
                 hash=(hash^v)*16777619u;
             }
         }
@@ -353,7 +373,7 @@ void readBits(const Options& o,Source& src,Matrices& all,std::vector<Packet>& pa
         require(hash==p.hash,"Decoded bit checksum mismatch");
     });
     if(o.errorMap) {
-        std::ofstream h(o.dir+"/bits.errors",std::ios::binary);
+        std::ofstream h(o.dir+"/"+o.mode+".errors",std::ios::binary);
         h.write(reinterpret_cast<const char*>(errors.data()),errors.size()*sizeof(Word));
         h.close();require(bool(h),"Cannot save bit error map");
     }
