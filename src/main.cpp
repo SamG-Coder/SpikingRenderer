@@ -300,9 +300,12 @@ static Options parse(int argc, char** argv) {
                  (key=="--debug" || key=="--block" || key=="--projection" || key=="--axis" || key=="--atlas" || key=="--time")) {
             debugOptions=true;
             if (key=="--debug") {
-                require(v=="movement" || v=="impact" || v=="conflict" || v=="step" || v=="flow","Expected movement, impact, conflict, step or flow");
+                require(v=="movement" || v=="impact" || v=="conflict" || v=="step" || v=="flow" ||
+                        v=="history" || v=="split" || v=="transfer",
+                        "Expected movement, impact, conflict, step, flow, history, split or transfer");
                 pass=v;
-                o.pass=v=="movement" ? 1 : v=="impact" ? 2 : v=="conflict" ? 3 : v=="step" ? 4 : 5;
+                o.pass=v=="movement" ? 1 : v=="impact" ? 2 : v=="conflict" ? 3 : v=="step" ? 4 :
+                       v=="flow" ? 5 : v=="history" ? 6 : v=="split" ? 7 : 8;
             } else if (key=="--time") {
                 double t=number();
                 require(t>=0 && t<=1,"Expected --time between 0 and 1");
@@ -398,7 +401,7 @@ int entry(int argc, char** argv) {
                      "         --allocation spatial8 (compare learned positions with adaptive coding rates)\n"
                      "         --error-map 1 (recover --mode bits or rate) then --allocation bits or rate (render or view)\n"
                      "         --allocation pulse (compare learned positions with prediction hits)\n"
-                     "         --debug movement|impact|conflict|step|flow [--time 0..1] [--atlas 1] [--block 0..23]\n"
+                     "         --debug movement|impact|conflict|step|flow|history|split|transfer [--time 0..1] [--atlas 1] [--block 0..23]\n"
                      "         [--axis row|column] [--projection down|output|value] (render or view from channels.bin)\n"
                      "         --angle 0 (degrees) --zoom 1 --frames 1 (use >1 for an orbit or a flow sweep)\n";
         return 0;

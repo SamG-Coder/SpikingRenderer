@@ -418,8 +418,18 @@ with tempfile.TemporaryDirectory() as temp:
     (root/'flow.bin').write_bytes(motion[:12]+bytes(4)+motion[16:])
     run(*args,'--debug','flow',fail=True)
     (root/'flow.bin').unlink()
-    pngs={(root/(s+'.png')).read_bytes() for s in ('impact-atlas','movement','conflict-atlas','step')}
-    assert len(pngs)==4 and all(b.startswith(b'\x89PNG') and struct.unpack_from('>II',b,16)==(961,600) for b in pngs)
+    run(*args,'--debug','history',fail=True)
+    field=struct.pack('<4sIII',b'SRH1',4,32,checksum)+struct.pack('<8e',.001,0.,0.,.8,.4,.6,.5,.7)*4
+    (root/'history.bin').write_bytes(field)
+    run(*args,'--debug','history')
+    run(*args,'--debug','split','--atlas','1')
+    run(*args,'--debug','transfer')
+    for broken in (field[:12]+bytes(4)+field[16:],field[:-2],field[:-2]+struct.pack('<e',1.25)):
+        (root/'history.bin').write_bytes(broken)
+        run(*args,'--debug','history',fail=True)
+    (root/'history.bin').unlink()
+    pngs={(root/(s+'.png')).read_bytes() for s in ('impact-atlas','movement','conflict-atlas','step','history','split-atlas','transfer')}
+    assert len(pngs)==7 and all(b.startswith(b'\x89PNG') and struct.unpack_from('>II',b,16)==(961,600) for b in pngs)
     for bad in (b'X'+valid[1:], valid[:-4], valid+b'x', valid[:8]+struct.pack('<I',13)+valid[12:],
                 valid[:20]+struct.pack('<f',float('nan'))+valid[24:],
                 valid[:32]+struct.pack('<f',24)+valid[36:]):

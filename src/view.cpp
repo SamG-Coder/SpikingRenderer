@@ -34,6 +34,7 @@ LRESULT CALLBACK onEvent(HWND window, UINT msg, WPARAM key, LPARAM arg) {
         if (s.camera.pass) {
             if (key>='1' && key<=(s.camera.step ? '4' : '3')) s.camera.pass=int(key-'0');
             if (s.camera.flow && key=='5') s.camera.pass=5;
+            if (s.camera.training && key>='6' && key<='8') s.camera.pass=int(key-'0');
             if (s.camera.pass==5 && (key==VK_OEM_4 || key==VK_OEM_6)) {
                 s.paused=true;
                 float delta=key==VK_OEM_4 ? -1.f : 1.f;
@@ -84,6 +85,7 @@ void view(const Options& o, Camera initial, const Frame& render) {
     int w=std::min(o.width,GetSystemMetrics(SM_CXSCREEN)*4/5);
     int h=std::min(o.height,GetSystemMetrics(SM_CYSCREEN)*4/5);
     HWND window=CreateWindowW(wc.lpszClassName,
+        initial.training ? L"SpikingRenderer   |   1 Movement   2 Impact   3 Conflict   4 Step   5 Flow   6 History   7 Split   8 Transfer   |   A Atlas   Space Pause   R Reset" :
         initial.flow ? L"SpikingRenderer   |   1 Movement   2 Impact   3 Conflict   4 Step   5 Flow   |   [ ] Scrub   A Atlas   Space Pause   R Reset" :
         initial.step ? L"SpikingRenderer    |    1 Movement    2 Impact    3 Conflict    4 Step    |    A Atlas    |    Left / Right Block    |    Space Pause    R Reset" :
         o.pass ? L"SpikingRenderer    |    1 Movement    2 Impact    3 Conflict    |    A Atlas    |    Left / Right Block    |    Space Pause    R Reset" :
@@ -184,10 +186,11 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 sco
         SelectObject(dc,previous);
     };
     const COLORREF white=RGB(238,245,251),muted=RGB(160,185,209),accent=RGB(100,211,222);
-    std::string mode=c.pass==1 ? "CORRECTION" : c.pass==2 ? "IMPACT" : c.pass==3 ? "CONFLICT" : c.pass==4 ? "STEP SIZE" : "FLOW";
+    std::string mode=c.pass==1 ? "CORRECTION" : c.pass==2 ? "IMPACT" : c.pass==3 ? "CONFLICT" : c.pass==4 ? "STEP SIZE" :
+                     c.pass==5 ? "FLOW" : c.pass==6 ? "HISTORY" : c.pass==7 ? "SPLIT" : "TRANSFER";
     std::string axis=o.axis ? "INPUT COLUMNS" : "OUTPUT ROWS";
     std::string block=c.block>=0 ? "BLOCK "+std::to_string(c.block) : "ALL BLOCKS";
-    std::string target=agreement ? "DONOR" : "TEXT";
+    std::string target=c.pass==8 ? "FROZEN" : c.pass>=6 ? "TRAIN" : agreement ? "DONOR" : "TEXT";
     std::string projections[]={"MLP down","Attention output","Attention value"};
     for (int i=0;i<2;++i) {
         int start=i*panel,left=start+int(.071f*panel);
@@ -197,6 +200,9 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 sco
         if (c.pass==3) title=i ? "Channels per routing address" : "Influence shared by both groups";
         if (c.pass==4) title=i ? "Wide   /   half learning rate" : "Wide   /   original learning rate";
         if (c.pass==5) title=i ? "Local motion cancellation" : "Channel speed";
+        if (c.pass==6) title=i ? "Gradient conflict   /   passes 2 + 3" : "Gradient conflict   /   pass 1";
+        if (c.pass==7) title=i ? "Learned cells after splitting" : "Base XYZ cells";
+        if (c.pass==8) title=i ? "Conflict on validation windows" : "Conflict on training windows";
         label(left,int(.042f*h),0,accent,"QWEN2.5  /  "+std::to_string(donor)+"B TO 0.5B    /    "+mode+"    /    "+target);
         label(left,int(.094f*h),1,white,title);
         if (c.atlas) {
@@ -258,6 +264,7 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 sco
         scale<<std::setprecision(3);
         if (c.pass==1 || c.pass==4) scale<<"0 - "<<8.f/o.exposure<<"% L2";
         else if (c.pass==3 && i) scale<<"30 - 36";
+        else if (c.pass>=6) scale<<"0 - 100% conflict";
         else if (c.pass==5) scale<<(i?"0 - 100%":"0 - P95");
         else scale<<"0 - "<<240.f/o.exposure<<" micro-nats";
         label(start+int(.374f*panel),int(.953f*h),0,muted,scale.str()+"    /    "+axis);

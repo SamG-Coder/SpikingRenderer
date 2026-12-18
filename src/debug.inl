@@ -30,7 +30,7 @@ __device__ void accumulate(float4& cell,float2 signal,float w) {
 // The flow stream contains measured positions at nine blend fractions.
 // Interpolate only for display. Each segment keeps its measured velocity.
 __global__ void captureChannels(const Sample* points,int count,Camera cam,Level field,
-                                const half* trace,int stride,float3 origin,float scale3d) {
+                                const half* trace,const half* training,int stride,float3 origin,float scale3d) {
     int i=blockIdx.x*blockDim.x+threadIdx.x;
     if (i>=count) return;
     // Integrate a short, trailing shutter along the measured paths. Sample
@@ -51,6 +51,20 @@ __global__ void captureChannels(const Sample* points,int count,Camera cam,Level 
         c.y=((1-w)*float(a[1])+w*float(b[1])-origin.y)*scale3d;
         c.z=((1-w)*float(a[2])+w*float(b[2])-origin.z)*scale3d;
         signal=make_float2((1-w)*float(a[3])+w*float(b[3]),(1-w)*float(a[4])+w*float(b[4]));
+    }
+    if (cam.pass>=6) {
+        const half* row=training+p.index*8;
+        if (cam.pass!=7) {
+            // History and transfer compare gradients at learned coordinates.
+            c.x=(float(row[0])-origin.x)*scale3d;
+            c.y=(float(row[1])-origin.y)*scale3d;
+            c.z=(float(row[2])-origin.z)*scale3d;
+            int fieldOffset=cam.pass==6 ? 4 : 6;
+            signal=make_float2(float(row[fieldOffset]),float(row[fieldOffset+1]));
+        } else {
+            // Compare alternative cell memberships at the same base point.
+            signal=make_float2(float(row[3]),float(row[4]));
+        }
     }
     if (cam.atlas) {
         accumulate(field.data[p.bin],signal,1.f);
@@ -84,6 +98,11 @@ __device__ float3 palette(float t,int pass,bool right) {
     if (pass==3) {
         mid=right ? make_float3(66,125,207) : make_float3(158,85,201);
         high=right ? make_float3(164,241,255) : make_float3(255,190,222);
+    }
+    if (pass>=6) {
+        low=make_float3(18,89,111);
+        mid=make_float3(47,198,174);
+        high=make_float3(255,142,83);
     }
     if (pass==5 && right) {
         mid=make_float3(101,62,159);
@@ -120,7 +139,7 @@ __global__ void resolveChannels(Level field,unsigned char* rgb,int width,Camera 
         float mean=(right ? px.y : px.x)/px.z;
         float t;
         if (cam.pass==1 || cam.pass==4) t=mean*exposure/.08f;
-        else if (cam.pass==5) t=mean;
+        else if (cam.pass>=5) t=mean;
         else if (cam.pass==3 && right) t=(mean-30.f)/6.f;
         else t=log1pf(mean*exposure*50000.f)/logf(13.f);
         // Coverage fades the edges of splats only. Density and additive
@@ -190,7 +209,7 @@ void drawDebug(const Options& o) {
         samples.push_back({p,(g/2)*slices+bin,i});
     }
     require(any,"No channels for this selection");
-    std::cout<<"Captured "<<samples.size()<<" channels | "<<h[3]<<"B | "<<(h[4]?"donor":"text")<<" validation\n";
+    std::cout<<"Captured "<<samples.size()<<" channels | "<<h[3]<<"B | "<<(o.pass==8?"transfer":o.pass>=6?"training":h[4]?"donor validation":"text validation")<<"\n";
     std::ifstream motion(o.dir+"/flow.bin",std::ios::binary);
     // Still images for other passes are independent of the motion sidecar.
     // This lets render_report refresh channels before render_flow refreshes tracks.
@@ -198,14 +217,17 @@ void drawDebug(const Options& o) {
     require(flow || o.pass!=5,"Missing flow.bin, run tools/render_flow.py");
     Buffer<half> trace(flow ? data.size()*9*5 : 1);
     u32 scores[9][3]={};
-    if (flow) {
+    auto verifyHeader=[&](std::istream& file,u32 magic) {
         u32 header[4]={};
-        motion.read(reinterpret_cast<char*>(header),sizeof(header));
+        file.read(reinterpret_cast<char*>(header),sizeof(header));
         u32 checksum=2166136261u;
         auto bytes=reinterpret_cast<const unsigned char*>(raw.data());
         for(size_t i=0;i<raw.size()*4;++i) checksum=(checksum^bytes[i])*16777619u;
-        require(motion && header[0]==0x31465253 && header[1]==h[1] && header[2]==h[3] &&
-                header[3]==checksum && step,"Flow and channel captures differ");
+        require(file && header[0]==magic && header[1]==h[1] && header[2]==h[3] &&
+                header[3]==checksum && step,"Diagnostic sidecar and channels differ");
+    };
+    if (flow) {
+        verifyHeader(motion,0x31465253);
         motion.read(reinterpret_cast<char*>(scores),sizeof(scores));
         std::vector<half> frames(trace.n);
         motion.read(reinterpret_cast<char*>(frames.data()),trace.n*sizeof(half));
@@ -215,6 +237,21 @@ void drawDebug(const Options& o) {
             require(std::isfinite(v) && (i%5<3 || (v>=0 && (i%5==3 || v<=1))),"Invalid frame");
         }
         trace.upload(frames.data());
+    }
+    std::ifstream history(o.dir+"/history.bin",std::ios::binary);
+    bool trained=bool(history) && (o.pass>=6 || o.command=="view");
+    require(trained || o.pass<6,"Missing history.bin, run tools/history_report.py");
+    Buffer<half> training(trained ? data.size()*8 : 1);
+    if (trained) {
+        verifyHeader(history,0x31485253); // SRH1
+        std::vector<half> field(training.n);
+        history.read(reinterpret_cast<char*>(field.data()),training.n*sizeof(half));
+        require(history && history.peek()==EOF,"Invalid history stream length");
+        for(size_t i=0;i<field.size();++i) {
+            float v=float(field[i]);
+            require(std::isfinite(v) && (i%8<3 || (v>=0 && v<=1)),"Invalid gradient field");
+        }
+        training.upload(field.data());
     }
     Buffer<Sample> points(samples.size());
     points.upload(samples.data());
@@ -229,7 +266,7 @@ void drawDebug(const Options& o) {
         cam.matches=scores[snap][0]; cam.gains=scores[snap][1]; cam.losses=scores[snap][2];
         dim3 grid(unsigned((points.n+255)/256),cam.pass==5 && !cam.atlas ? 7 : 1);
         captureChannels<<<grid,256>>>(points.p,int(points.n),cam,field,
-            trace.p,int(data.size()),make_float3(float(x),float(y),float(z)),scale);
+            trace.p,training.p,int(data.size()),make_float3(float(x),float(y),float(z)),scale);
         resolveChannels<<<dim3((o.width+15)/16,(o.height+15)/16),dim3(16,16)>>>(
             field,rgb.p,o.width,cam,o.exposure,o.projection);
         GPU(cudaGetLastError());
@@ -238,5 +275,6 @@ void drawDebug(const Options& o) {
         return host;
     };
     Camera initial{tau*o.angle/360.f,.52f,o.zoom,0.f,o.pass,o.block,o.atlas,step,flow,o.time};
+    initial.training=trained;
     presentFrames(o,initial,render);
 }

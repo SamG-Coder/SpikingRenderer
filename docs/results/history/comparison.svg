@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="858" viewBox="0 0 1160 858" role="img"><title>Do the extra donor matches carry over to test windows?</title>
+<rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif">
+<text x="35" y="48" font-size="30" fill="#102c45" font-weight="700" text-anchor="start">Do the extra donor matches carry over to test windows?</text>
+<text x="35" y="84" font-size="18" fill="#455f73" font-weight="400" text-anchor="start">Change from the original rank-88 child in percentage points. All archives contain 299,991,128 bytes.</text>
+<text x="35" y="137" font-size="22" fill="#102c45" font-weight="700" text-anchor="start">14B donor</text>
+<text x="317" y="137" font-size="16" fill="#455f73" font-weight="700" text-anchor="start">Training</text>
+<text x="584" y="137" font-size="16" fill="#455f73" font-weight="700" text-anchor="start">Test</text>
+<text x="949" y="137" font-size="16" fill="#455f73" font-weight="700" text-anchor="end">Persistent fixes</text>
+<text x="1125" y="137" font-size="16" fill="#455f73" font-weight="700" text-anchor="end">Unanimous losses</text>
+<rect x="35" y="152" width="1090" height="1" fill="#dae4ea"/>
+<text x="45" y="188" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Ordinary continuation</text>
+<rect x="315" y="175" width="144.69401041666666" height="12" fill="#006c5f"/>
+<rect x="314" y="170" width="2" height="22" fill="#455f73"/>
+<text x="554" y="188" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+2.067</text>
+<rect x="633.3597733711048" y="175" width="46.640226628895185" height="12" fill="#ab4814"/>
+<rect x="679" y="170" width="2" height="22" fill="#455f73"/>
+<text x="777" y="188" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.085</text>
+<text x="949" y="188" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">779</text>
+<text x="1125" y="188" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">636</text>
+<text x="45" y="230" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Error history</text>
+<rect x="315" y="217" width="142.98502604166666" height="12" fill="#006c5f"/>
+<rect x="314" y="212" width="2" height="22" fill="#455f73"/>
+<text x="554" y="230" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+2.043</text>
+<rect x="606.7082152974505" y="217" width="73.29178470254958" height="12" fill="#ab4814"/>
+<rect x="679" y="212" width="2" height="22" fill="#455f73"/>
+<text x="777" y="230" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.134</text>
+<text x="949" y="230" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">809</text>
+<text x="1125" y="230" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">710</text>
+<text x="45" y="272" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">History + base XYZ</text>
+<rect x="315" y="259" width="127.88899739583333" height="12" fill="#006c5f"/>
+<rect x="314" y="254" width="2" height="22" fill="#455f73"/>
+<text x="554" y="272" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+1.827</text>
+<rect x="617.4957507082153" y="259" width="62.5042492917847" height="12" fill="#ab4814"/>
+<rect x="679" y="254" width="2" height="22" fill="#455f73"/>
+<text x="777" y="272" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.115</text>
+<text x="949" y="272" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">791</text>
+<text x="1125" y="272" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">682</text>
+<text x="45" y="314" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Learned XYZ</text>
+<rect x="315" y="301" width="155.80240885416666" height="12" fill="#006c5f"/>
+<rect x="314" y="296" width="2" height="22" fill="#455f73"/>
+<text x="554" y="314" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+2.226</text>
+<rect x="587.9886685552408" y="301" width="92.01133144475921" height="12" fill="#ab4814"/>
+<rect x="679" y="296" width="2" height="22" fill="#455f73"/>
+<text x="777" y="314" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.169</text>
+<text x="949" y="314" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">1,002</text>
+<text x="1125" y="314" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">909</text>
+<rect x="35" y="331" width="1090" height="37" fill="#edf6f5"/>
+<text x="45" y="356" font-size="18" fill="#102c45" font-weight="700" text-anchor="start">Adaptive splits</text>
+<rect x="315" y="343" width="150.10579427083334" height="12" fill="#006c5f"/>
+<rect x="314" y="338" width="2" height="22" fill="#455f73"/>
+<text x="554" y="356" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+2.144</text>
+<rect x="594.9688385269121" y="343" width="85.03116147308782" height="12" fill="#ab4814"/>
+<rect x="679" y="338" width="2" height="22" fill="#455f73"/>
+<text x="777" y="356" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.156</text>
+<text x="949" y="356" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">997</text>
+<text x="1125" y="356" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">877</text>
+<text x="45" y="398" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Shuffled splits</text>
+<rect x="315" y="385" width="129.31315104166669" height="12" fill="#006c5f"/>
+<rect x="314" y="380" width="2" height="22" fill="#455f73"/>
+<text x="554" y="398" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+1.847</text>
+<rect x="638.1189801699717" y="385" width="41.88101983002833" height="12" fill="#ab4814"/>
+<rect x="679" y="380" width="2" height="22" fill="#455f73"/>
+<text x="777" y="398" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.077</text>
+<text x="949" y="398" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">776</text>
+<text x="1125" y="398" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">681</text>
+<text x="35" y="475" font-size="22" fill="#102c45" font-weight="700" text-anchor="start">32B donor</text>
+<text x="317" y="475" font-size="16" fill="#455f73" font-weight="700" text-anchor="start">Training</text>
+<text x="584" y="475" font-size="16" fill="#455f73" font-weight="700" text-anchor="start">Test</text>
+<text x="949" y="475" font-size="16" fill="#455f73" font-weight="700" text-anchor="end">Persistent fixes</text>
+<text x="1125" y="475" font-size="16" fill="#455f73" font-weight="700" text-anchor="end">Unanimous losses</text>
+<rect x="35" y="490" width="1090" height="1" fill="#dae4ea"/>
+<text x="45" y="526" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Ordinary continuation</text>
+<rect x="315" y="513" width="143.5546875" height="12" fill="#006c5f"/>
+<rect x="314" y="508" width="2" height="22" fill="#455f73"/>
+<text x="554" y="526" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+2.051</text>
+<rect x="640.657223796034" y="513" width="39.342776203966004" height="12" fill="#ab4814"/>
+<rect x="679" y="508" width="2" height="22" fill="#455f73"/>
+<text x="777" y="526" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.072</text>
+<text x="949" y="526" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">678</text>
+<text x="1125" y="526" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">601</text>
+<text x="45" y="568" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Error history</text>
+<rect x="315" y="555" width="146.97265625" height="12" fill="#006c5f"/>
+<rect x="314" y="550" width="2" height="22" fill="#455f73"/>
+<text x="554" y="568" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+2.100</text>
+<rect x="626.6968838526913" y="555" width="53.303116147308785" height="12" fill="#ab4814"/>
+<rect x="679" y="550" width="2" height="22" fill="#455f73"/>
+<text x="777" y="568" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.098</text>
+<text x="949" y="568" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">732</text>
+<text x="1125" y="568" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">653</text>
+<text x="45" y="610" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">History + base XYZ</text>
+<rect x="315" y="597" width="131.87662760416669" height="12" fill="#006c5f"/>
+<rect x="314" y="592" width="2" height="22" fill="#455f73"/>
+<text x="554" y="610" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+1.884</text>
+<rect x="606.0736543909348" y="597" width="73.92634560906517" height="12" fill="#ab4814"/>
+<rect x="679" y="592" width="2" height="22" fill="#455f73"/>
+<text x="777" y="610" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.135</text>
+<text x="949" y="610" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">706</text>
+<text x="1125" y="610" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">643</text>
+<text x="45" y="652" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Learned XYZ</text>
+<rect x="315" y="639" width="147.25748697916666" height="12" fill="#006c5f"/>
+<rect x="314" y="634" width="2" height="22" fill="#455f73"/>
+<text x="554" y="652" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+2.104</text>
+<rect x="611.1501416430594" y="639" width="68.8498583569405" height="12" fill="#ab4814"/>
+<rect x="679" y="634" width="2" height="22" fill="#455f73"/>
+<text x="777" y="652" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.126</text>
+<text x="949" y="652" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">905</text>
+<text x="1125" y="652" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">801</text>
+<rect x="35" y="669" width="1090" height="37" fill="#edf6f5"/>
+<text x="45" y="694" font-size="18" fill="#102c45" font-weight="700" text-anchor="start">Adaptive splits</text>
+<rect x="315" y="681" width="146.68782552083334" height="12" fill="#006c5f"/>
+<rect x="314" y="676" width="2" height="22" fill="#455f73"/>
+<text x="554" y="694" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+2.096</text>
+<rect x="568.0" y="681" width="112.0" height="12" fill="#ab4814"/>
+<rect x="679" y="676" width="2" height="22" fill="#455f73"/>
+<text x="777" y="694" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.205</text>
+<text x="949" y="694" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">889</text>
+<text x="1125" y="694" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">828</text>
+<text x="45" y="736" font-size="18" fill="#102c45" font-weight="400" text-anchor="start">Shuffled splits</text>
+<rect x="315" y="723" width="127.03450520833333" height="12" fill="#006c5f"/>
+<rect x="314" y="718" width="2" height="22" fill="#455f73"/>
+<text x="554" y="736" font-size="17" fill="#006c5f" font-weight="700" text-anchor="end">+1.815</text>
+<rect x="627.6487252124646" y="723" width="52.35127478753541" height="12" fill="#ab4814"/>
+<rect x="679" y="718" width="2" height="22" fill="#455f73"/>
+<text x="777" y="736" font-size="17" fill="#ab4814" font-weight="700" text-anchor="end">-0.096</text>
+<text x="949" y="736" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">695</text>
+<text x="1125" y="736" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">637</text>
+<text x="35" y="786" font-size="17" fill="#455f73" font-weight="400" text-anchor="start">Training and test bars use separate scales. Training covers 24,576 positions and test covers 172,032.</text>
+<text x="35" y="818" font-size="17" fill="#455f73" font-weight="400" text-anchor="start">The last columns count fixes where all three original children missed and losses where all three matched.</text>
+</g></svg>

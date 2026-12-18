@@ -4,6 +4,14 @@ SpikingRenderer is a C++ and CUDA experiment in compressing Qwen weights with sp
 
 [Quick start](#quick-start) · [Benchmark report](HIERARCHY.md) · [MIT license](LICENSE)
 
+## Learning from persistent errors
+
+[Training study](HISTORY.md) · [Test comparisons](docs/results/history/comparison.svg) · [14B measurements](docs/results/history/14.json) · [32B measurements](docs/results/history/32.json)
+
+We trained two sets of six Qwen2.5-0.5B continuations using error history, gradient-based 3D grouping and adaptive splits. All twelve learned more of their donor’s choices on repeated text and lost matches on the test set. Each archive stayed at 299,991,128 bytes. With weights frozen, the learned groups lost most of their advantage on different input windows.
+
+Open `ViewDebug.cmd --debug transfer --atlas 1` to compare familiar and separate windows. Keys **6**, **7** and **8** show gradient history, adaptive splitting and transfer.
+
 ## Debugging donor transfer in the renderer
 
 [Walkthrough and controls](DEBUG.md) · [Open the viewer](ViewDebug.cmd) · [Where predictions change](docs/results/debug/margins.svg)

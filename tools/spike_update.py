@@ -59,6 +59,11 @@ class Factors(nn.Module):
         left, right = self.left, self.right
         if self.generated:
             left, right = emit(left, self.row), emit(right, self.col).T
+            # Optional training-only gradient sharing in output-channel space,
+            # before autograd distributes the update to signed spike addresses.
+            hook = getattr(self, 'row_hook', None)
+            if hook is not None and left.requires_grad:
+                left.register_hook(hook)
         merged = torch.addmm(base, left, right)
         rounded = merged.detach().bfloat16().float()
         return merged+(rounded-merged.detach())

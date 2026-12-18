@@ -32,6 +32,7 @@ struct Camera {
     bool atlas=false, step=false, flow=false;
     float time=.5f;
     u32 matches=0, gains=0, losses=0;
+    bool training=false;
 };
 using Frame = std::function<std::vector<unsigned char>(Camera)>;
 void view(const Options&, Camera, const Frame&);

@@ -25,6 +25,7 @@ Build the project, then run `ViewDebug.cmd` on Windows. It opens the 32B donor c
 | **4** | Step size | Original and halved learning rates at the same wide rank |
 | **5** | Flow | Follow the same channels between narrow and wide weights and compare speed with motion cancellation |
 | **[** / **]** | Previous / next sample | Pause and move to one of the nine measured models |
+| **6 – 8** | [History, split and transfer](HISTORY.md) | Follow training gradients and check how the learned groups behave on different windows |
 | **A** | Cloud / atlas | Toggle between the learned 3D coordinates and 24 numbered blocks with 32 bins per projection |
 | **← / →** | Block | Cycle through individual blocks and the full model |
 
@@ -130,7 +131,7 @@ We retrained both wide children with a correction learning rate of 0.00006396, h
 
 Halving the learning rate brought the size of the weight changes close to the narrow baseline. Agreement largely returned to that baseline too. The 14B gain over the original wide run had a paired 95% interval of +0.083 to +0.249 percentage points. The 32B interval was −0.041 to +0.123. Against narrow, both intervals included zero. A larger update contributed to the regression in the 14B run. The extra capacity showed no clear advantage over narrow at the reduced rate.
 
-The evidence favors testing a different learning signal on the positions both models miss. A useful next experiment would find persistent disagreements on **training** windows, weight those positions more heavily, and measure both new matches and damage to previously correct choices on unseen windows.
+The [follow-up experiment](HISTORY.md) tracked persistent disagreements on training windows, weighted those positions more heavily and measured both new matches and damage to previously correct choices on separate windows.
 
 ![Same wide rank with original and reduced learning rates](docs/results/debug/32/step.png)
 
