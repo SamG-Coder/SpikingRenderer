@@ -1,0 +1,244 @@
+"""Exercise all saved streams on synthetic weights with no model during decode."""
+import json
+import random
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+exe = Path(sys.argv[1]).resolve()
+rng = random.Random(42)
+with tempfile.TemporaryDirectory() as temp:
+    root = Path(temp)
+    rows = 4097
+    src = root/'source.safetensors'
+    layout = {
+        'x':dict(dtype='BF16', shape=[rows-1,128],data_offsets=[0,(rows-1)*256]),
+        'y':dict(dtype='BF16', shape=[128],data_offsets=[(rows-1)*256,rows*256]),
+    }
+    h = json.dumps(layout).encode()
+    h += b' '*(-len(h)%8)
+    raw = b''.join(struct.pack('<f',rng.gauss(0,0.02))[2:] for _ in range(rows*128))
+    original = struct.pack('<Q',len(h)) + h + raw
+    src.write_bytes(original)
+
+    def run(*args, fail=False):
+        result = subprocess.run([exe,*args],cwd=root,capture_output=True,text=True)
+        assert bool(result.returncode)==fail, (args,result.stdout,result.stderr)
+
+    run('train','--steps','20','--ticks','4','--controls','1','--model',src,
+        '--seed','73','--width','193','--height','137')
+    run('pair','--dir','paired','--steps','20','--ticks','4','--controls','1',
+        '--model',src,'--seed','73','--width','193','--height','137')
+    run('adaptive','--dir','adaptive','--steps','20','--ticks','4','--controls','1',
+        '--model',src,'--seed','73','--width','193','--height','137')
+    nr=root/'neuron'
+    nr.mkdir()
+    (nr/'plan.bin').write_bytes(b'\0'*8)
+    run('neuron','--dir',nr,'--steps','20','--controls','1','--model',src,fail=True)
+    (nr/'plan.bin').write_bytes(bytes(i%7 for i in range(rows-1+128)))
+    run('neuron','--dir',nr,'--steps','20','--controls','1','--model',src,
+        '--seed','73','--width','193','--height','137','--quantum','0.001')
+    # Layer 10 precedes 9 on disk. Only the aligned, decoded predecessor
+    # explains the next layer's random signs. Vectors stay untouched.
+    hr=root/'hierarchy'
+    tensor_names=['model.layers.10.mlp.up_proj.weight','model.layers.9.mlp.up_proj.weight']
+    split=(rows-1)*128
+    schema={key:dict(dtype='BF16',shape=[2048,128],data_offsets=[j*split,(j+1)*split])
+            for j,key in enumerate(tensor_names)}
+    schema['y']=layout['y']
+    b=json.dumps(schema).encode()
+    b+=b' '*(-len(b)%8)
+    prefix=struct.pack('<Q',len(b))+b
+    hs=root/'hierarchy.safetensors'
+    hs.write_bytes(prefix+raw)
+    targets=root/'targets.safetensors'
+    pattern=rng.randbytes(split//2)
+    symbols=b''.join((b'\x80\xbc' if v&1 else b'\x80\x3c') for v in pattern)
+    prior=b''.join((b'\x80\x42' if v&1 else b'\0\0') for v in pattern)
+    exact=prefix+symbols+prior+raw[-256:]
+    targets.write_bytes(exact)
+    run('hierarchy','--dir',hr,'--model',hs,'--targets',src,'--steps','20',fail=True)
+    run('hierarchy','--dir',hr,'--model',hs,'--targets',targets,'--steps','20',
+        '--controls','1','--seed','73','--width','193','--height','137')
+    hs.unlink()
+    targets.unlink()
+    src.unlink()
+    run('recover','--dir',hr,'--mode','bits','--error-map','1')
+    error_map=struct.unpack('<'+str(rows)+'H',(hr/'bits.errors').read_bytes())
+    assert error_map[-1]==65535 and max(error_map[:-1])<=2048
+    run('render','--dir',hr,'--allocation','bits','--width','361','--height','147')
+    assert (hr/'bits.png').is_file()
+    (hr/'bits.errors').unlink()
+    (hr/'xyz.fp16').unlink()
+    assert (hr/'bits.nrn').stat().st_size < (hr/'local.nrn').stat().st_size
+    for mode in ('bits','local','direct'):
+        run('recover','--dir',hr,'--mode',mode)
+        assert (hr/(mode+'.safetensors')).read_bytes()==exact
+    archive=hr/'bits.nrn'
+    saved=archive.read_bytes()
+    for pos in (20,len(saved)-1):
+        archive.write_bytes(saved[:pos]+bytes([saved[pos]^1])+saved[pos+1:])
+        run('recover','--dir',hr,'--mode','bits',fail=True)
+    for bad in (saved[:-1],saved+b'\0',(hr/'local.nrn').read_bytes()):
+        archive.write_bytes(bad)
+        run('recover','--dir',hr,'--mode','bits',fail=True)
+    archive.write_bytes(saved)
+    path = root/'out'/'learned'
+    assert (path/'xyz.fp16').stat().st_size == 6*rows
+    for mode in ['exact','control-exact','protected','control','refined','ordered','rank','xyz']:
+        run('recover','--mode',mode)
+        data=(path/f'{mode}.safetensors').read_bytes()
+        assert data[:-len(raw)]==original[:-len(raw)] and len(data)==len(original)
+        assert (data==original)==mode.endswith('exact')
+        if mode in ['protected','control']:
+            assert data[-256:]==original[-256:]
+    (path/'exact.rice').write_bytes(b'\0'*8)
+    run('recover','--mode','exact',fail=True)
+    assert (path/'exact.safetensors').read_bytes()==original
+    (path/'order.u7').write_bytes(b'\0'*(112*rows))
+    run('recover','--mode','ordered',fail=True)
+    run('recover','--mode','xyz')
+    (path/'xyz.fp16').unlink()
+    run('recover','--mode','xyz',fail=True)
+
+    duo = root/'paired'
+    assert not (duo/'order.u7').exists()
+    assert (duo/'xyz.fp16').stat().st_size == (duo/'order'/'xyz.fp16').stat().st_size == rows*6
+    (duo/'order'/'layout.bin').unlink()
+    run('render','--dir',duo,'--compare','1','--color','tensor','--width','393','--height','151')
+    assert struct.unpack('>II',(duo/'comparison.png').read_bytes()[16:24]) == (393,151)
+
+    def decode(mode, *args, fail=False):
+        run('recover','--dir',duo,'--mode',mode,*args,fail=fail)
+        if fail:
+            return
+        result = (duo/(mode+('-kl' if args else '')+'.safetensors')).read_bytes()
+        assert len(result)==len(original) and result[:-len(raw)]==original[:-len(raw)]
+        assert result[-256:]==(b'\0'*256 if args else original[-256:])
+        return result[-len(raw):]
+
+    def mse(data):
+        def unpack(x):
+            return (struct.unpack('<f',b'\0\0'+v)[0] for v, in struct.iter_unpack('<2s',x))
+        return sum((x-y)**2 for x,y in zip(unpack(data),unpack(raw)))/(rows*128)
+
+    uncorrected=mse(decode('dual'))
+    for kind in ['pair','flat']:
+        error=uncorrected
+        assert (duo/f'{kind}.scale').stat().st_size==rows*6
+        for bits in range(4,9):
+            mode=f'{kind}{bits}'
+            size=rows*(16*bits+(12 if kind=='flat' else 0))
+            assert (duo/f'{mode}.codes').stat().st_size==size
+            new=mse(decode(mode))
+            assert 0<new<error, (mode,error,new)
+            error=new
+    decode('pair7','--distilled','1',fail=True)
+    (duo/'pair7-kl.bf16').write_bytes(b'\0'*256)
+    assert decode('pair7','--distilled','1')[:-256]==decode('pair7')[:-256]
+    saved=(duo/'pair7.safetensors').read_bytes()
+    with (duo/'pair7.codes').open('r+b') as f:
+        f.write(b'\0'*112)
+    decode('pair7',fail=True)
+    assert (duo/'pair7.safetensors').read_bytes()==saved
+    (duo/'order'/'xyz.fp16').unlink()
+    decode('pair6',fail=True)
+    decode('flat6')
+
+    # No unquantized weights, training-only channel plan, cloud or direct
+    # symbols may be available while recovering through the spiking path.
+    run('render','--dir',nr,'--allocation','pulse','--width','361','--height','147')
+    assert (nr/'pulse.png').is_file()
+    (nr/'pulse.hits').unlink()
+    (nr/'plan.bin').unlink()
+    (nr/'xyz.fp16').unlink()
+    direct=nr/'direct.nrn'
+    backup=direct.read_bytes()
+    direct.unlink()
+    run('recover','--dir',nr,'--mode','neuron')
+    checkpoint=nr/'neuron.safetensors'
+    restored=checkpoint.read_bytes()
+    assert restored[:-len(raw)]==original[:-len(raw)] and restored[-256:]==original[-256:]
+    assert 0<mse(restored[-len(raw):])<1.e-6
+    # Reference the same per-channel rounding on selected original lanes.
+    for i in (0,1,127,128,192,4096,65432,352841):
+        col=i%128
+        tag=((i//128)%7)+((rows-1+col)%7)
+        step=.001*2**(-tag/4)
+        source=struct.unpack('<f',b'\0\0'+raw[i*2:i*2+2])[0]
+        result=struct.unpack('<f',b'\0\0'+restored[-len(raw)+i*2:-len(raw)+i*2+2])[0]
+        assert abs(result-round(source/step)*step)<max(1e-10,abs(result)*.004)
+    archive=nr/'neuron.nrn'
+    payload=archive.read_bytes()
+    for damaged in (payload[:-1],payload+b'0',payload[:-1]+bytes([payload[-1]^1])):
+        archive.write_bytes(damaged)
+        run('recover','--dir',nr,'--mode','neuron',fail=True)
+        assert checkpoint.read_bytes()==restored
+    archive.write_bytes(payload)
+    for mode in ('pulse','static'):
+        run('recover','--dir',nr,'--mode',mode)
+        assert (nr/(mode+'.safetensors')).read_bytes()==restored
+    tag=nr/'pulse.nrn'
+    original_pulse=tag.read_bytes()
+    tag.write_bytes((nr/'static.nrn').read_bytes())
+    run('recover','--dir',nr,'--mode','pulse',fail=True)
+    tag.write_bytes(original_pulse[:-1])
+    run('recover','--dir',nr,'--mode','pulse',fail=True)
+    tag.write_bytes(original_pulse)
+    (nr/'pulse-kl.bf16').write_bytes(b'\0'*256)
+    run('recover','--dir',nr,'--mode','pulse','--distilled','1')
+    assert (nr/'pulse-kl.safetensors').read_bytes()==restored[:-256]+b'\0'*256
+    (nr/'network.bin').unlink()
+    run('recover','--dir',nr,'--mode','neuron',fail=True)
+    direct.write_bytes(backup)
+    run('recover','--dir',nr,'--mode','direct')
+    assert (nr/'direct.safetensors').read_bytes()==restored
+
+    duo=root/'adaptive'
+    run('render','--dir',duo,'--allocation','spatial8','--width','393','--height','151')
+    assert (duo/'spatial8.png').is_file()
+    assert not list(duo.glob('*.codes')) and not (duo/'order.u7').exists()
+    (duo/'xyz.fp16').unlink()
+    for kind in ('spatial','scalar'):
+        errors=[mse(decode(kind+str(i))) for i in range(7,10)]
+        assert all(0 <= x < uncorrected for x in errors)
+        assert errors[-1] < errors[0], errors
+    blob=duo/'spatial8.asd'
+    packed=blob.read_bytes()
+    assert 1 < struct.unpack_from('<I',packed,8)[0] <= 255
+    saved=(duo/'spatial8.safetensors').read_bytes()
+    for idx in [20,len(packed)-1]:
+        bad=bytearray(packed)
+        bad[idx]^=1
+        blob.write_bytes(bad)
+        decode('spatial8',fail=True)
+        assert (duo/'spatial8.safetensors').read_bytes()==saved
+    blob.write_bytes(packed[:-1])
+    decode('spatial8',fail=True)
+    blob.write_bytes(packed)
+    n, chunks, checksum = struct.unpack_from('<III',packed,8)
+    at=20+chunks
+    head=bytearray(struct.pack('<III',0x31444853,n,checksum))
+    for _ in range(n):
+        grid, _, count, size = struct.unpack_from('<IIII',packed,at+18)
+        head.extend(struct.pack('<Iff',grid,1.,0.))
+        at+=34+4*count+size
+    assert at==len(packed)
+    headfile=duo/'spatial8.head'
+    headfile.write_bytes(head)
+    run('recover','--dir',duo,'--mode','spatial8','--head','1','--export-cells','1')
+    assert (duo/'spatial8-head.safetensors').read_bytes()==saved
+    ids=(duo/'spatial8.ids').read_bytes()
+    assert len(ids)==rows*128 and max(ids[:-128])<n and ids[-128:]==bytes([255])*128
+    for k in range(n):
+        struct.pack_into('<f',head,16+12*k,0.97)
+    headfile.write_bytes(head)
+    run('recover','--dir',duo,'--mode','spatial8','--head','1')
+    assert (duo/'spatial8-head.safetensors').read_bytes()!=saved
+    headfile.write_bytes(head[:-1])
+    run('recover','--dir',duo,'--mode','spatial8','--head','1',fail=True)
+    (duo/'network.bin').unlink()
+    decode('spatial8',fail=True)
+    decode('scalar8')

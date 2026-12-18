@@ -1,0 +1,29 @@
+NVIDIA GeForce RTX 5080 | SM 120 | FP16 WMMA / FP32 accumulation
+290 tensors | 494032768 BF16 weights | 3859631 points
+PASS exact BF16 order reversal before encoding
+Initial validation normalized MSE 1.0063 | first batch spike rate 0.307673
+Step 2000 validation normalized MSE 0.327727 | first batch spike rate 0.252233
+Step 4000 validation normalized MSE 0.327115 | first batch spike rate 0.24828
+Step 6000 validation normalized MSE 0.326988 | first batch spike rate 0.24778
+Step 8000 validation normalized MSE 0.326944 | first batch spike rate 0.247684
+Training UVW on rank per pre-sort lane
+Initial validation normalized MSE 1.00967 | first batch spike rate 0.310123
+Step 2000 validation normalized MSE 0.976872 | first batch spike rate 0.234081
+Step 4000 validation normalized MSE 0.976713 | first batch spike rate 0.232162
+Step 6000 validation normalized MSE 0.97663 | first batch spike rate 0.231433
+Step 8000 validation normalized MSE 0.976597 | first batch spike rate 0.231257
+out/dual/pair8 | 494032768 packed bytes
+out/dual/pair7 | 432278672 packed bytes
+out/dual/pair6 | 370524576 packed bytes
+out/dual/pair5 | 308770480 packed bytes
+out/dual/pair4 | 247016384 packed bytes
+out/dual/flat8 | 540348340 packed bytes
+out/dual/flat7 | 478594244 packed bytes
+out/dual/flat6 | 416840148 packed bytes
+out/dual/flat5 | 355086052 packed bytes
+out/dual/flat4 | 293331956 packed bytes
+XYZ mean -0.0033581 -0.00103698 0.00506319 | radius p99.5 2.52528
+Wrote out/dual/order/render.png
+XYZ mean -9.42033e-05 8.81885e-06 0.000104002 | radius p99.5 0.0437665
+Wrote out/dual/render.png
+Total: 9.77928 s

@@ -1,0 +1,15 @@
+{
+  "mode": "flat8-kl",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "flat8-kl.bf16",
+    "flat.scale",
+    "flat8.book",
+    "flat8.codes"
+  ],
+  "payload_bytes": 563685608,
+  "zip_bytes": 563686210,
+  "zip_sha256": "337fecd0b920fc9be60f0d9edc999f07a2dadfda53606f8578887c5cab4ac0c5",
+  "decoded_sha256": "638824452e58ce2c4e9d27e2091cd0cf2020559ba6bac4d280d12f99b6b11e0b"
+}

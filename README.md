@@ -1,0 +1,176 @@
+# SpikingRenderer
+
+SpikingRenderer is a C++ and CUDA experiment in compressing Qwen weights with spiking neural networks. NVIDIA Tensor Cores train a 3D representation of sorted weight chunks. The renderer shows the learned points, and the hierarchical decoder uses shared prototypes derived from those points to predict individual bits.
+
+[Quick start](#quick-start) · [Benchmark report](HIERARCHY.md) · [MIT license](LICENSE)
+
+## Hierarchical and cross-layer bit prediction
+
+[Open the viewer](ViewHierarchy.cmd) · [Watch the orbit](docs/results/hierarchy/orbit.mp4) · [Results and recovery instructions](HIERARCHY.md) · [Archive manifest](docs/results/hierarchy/bits.verify.json)
+
+The spiking model predicts each matrix weight from its sign through its finest mantissa bits. It uses nearby points and the same projection in the preceding transformer layer. A compressed XOR stream identifies the bits to flip. The complete archive matched 136,784 of 139,264 Qwen next-token choices across four disjoint test samples (98.22%). Nine of 24 greedy replies matched exactly. The same weights took 349.12 MB with direct encoding.
+
+![Learned neuron chunks at left and wrong bits per weight at right](docs/results/hierarchy/bits.png)
+
+## Quick start
+
+On Windows, install the Visual Studio C++ build tools, CMake, Ninja and the CUDA Toolkit. The [tested configuration](#build-and-reproduce) uses an RTX 5080. Build and run the synthetic tests without downloading Qwen.
+
+```powershell
+git clone https://github.com/SamG-Coder/SpikingRenderer.git
+Set-Location SpikingRenderer
+.\build.ps1
+```
+
+To train and view a first cloud, fetch the pinned Qwen files and run the native trainer. Drag to orbit, scroll to zoom and press Space to pause.
+
+```powershell
+.\fetch-qwen.ps1
+.\build\SpikingRenderer.exe train --dir out/learned --color tensor
+.\View.cmd
+```
+
+For the **347.39 MB experiment**, start with a Python environment containing CUDA PyTorch, then run the following from the project root. The driver creates a new output directory and generates the calibration data, archives, checkpoints, viewer data and evaluation reports. Allow several GB of free disk space.
+
+```powershell
+.\tools\fetch-wikitext.ps1
+python -m pip install --target build/hf --only-binary=:all: transformers==4.57.3 safetensors==0.8.0 pyarrow==26.0.1
+$env:PYTHONPATH = (Resolve-Path build/hf).Path
+$env:HF_HUB_OFFLINE = '1'
+$env:TOKENIZERS_PARALLELISM = 'false'
+python tools/hierarchy_experiment.py --dir out/hierarchy
+.\ViewHierarchy.cmd
+```
+
+The [recorded results](docs/results/) include images, measurements and archive hashes. Model weights, datasets and builds stay local. Viewer launchers and recovery commands use the corresponding experiment's generated files under `out/`. [Recovery instructions](HIERARCHY.md#restore-the-archive) explain how to verify a generated archive.
+
+## License
+
+SpikingRenderer's code and documentation use the [MIT License](LICENSE). The download scripts fetch [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) and [WikiText](https://huggingface.co/datasets/Salesforce/wikitext) separately. See the upstream projects for their terms. CMake fetches pinned versions of [nlohmann/json](https://github.com/nlohmann/json) and [stb_image_write](https://github.com/nothings/stb).
+
+## Neuron-aware scrambling and index prediction
+
+[Open the viewer](ViewNeuron.cmd) · [Results and reproduction](NEURON.md)
+
+![Neuron-aware chunk positions and index prediction hit rates](docs/results/neuron/pulse.png)
+
+The spiking decoder uses neighboring neuron points to predict quantized indices. The compressed model matched 72,778 of Qwen's 73,728 top-token choices across three disjoint samples. It stores an index only on a miss. Misses still cover 94.84% of matrix weights. Against a direct codec with identical recovered weights, the prediction method saves 1.28 MB.
+
+```powershell
+.\ViewNeuron.cmd
+.\build\SpikingRenderer.exe recover --dir out/neuron --mode pulse --distilled 1
+```
+
+## Adaptive spatial representation
+
+[Open the adaptive viewer](ViewAdaptive.cmd) · [Full experiment](ADAPTIVE.md) · [Restore the 499 MB model](ADAPTIVE.md#restore-a-checkpoint)
+
+![Learned chunk points by tensor on the left and 255 shared points with coding rates on the right](docs/results/adaptive/spatial8.png)
+
+The adaptive decoder shares 255 learned 3D points across 3.86 million matrix chunks. On 32,768 fresh next-token predictions the 499.05 MB spatial model agreed with the original 98.63% of the time. The previous 563.69 MB quantizer reached 98.45%, and a new 499.51 MB scalar control reached 98.76%. The new format removes separate numerical corrections. Its per-weight indices still take about 99% of the payload.
+
+```powershell
+.\ViewAdaptive.cmd
+.\build\SpikingRenderer.exe recover --dir out/adaptive --mode spatial8
+```
+
+## Paired spiking networks
+
+[Open the paired viewer](ViewPair.cmd) · [Read the experiment](DUAL.md) · [Compare all rates](docs/results/dual/comparison.csv)
+
+![Learned weight distributions on the left and learned rank estimates on the right](docs/results/dual/comparison.png)
+
+Each group of 128 scrambled weights has two points. The left network encodes the sorted values. The right network encodes the rank at each position before sorting. This removes the full 432 MB order map. The 563.85 MB reconstruction matched Qwen's top token on 8,040 of 8,192 held-out positions with quantized corrections and distillation. Direct quantization at a similar size matched 8,069. See [DUAL.md](DUAL.md) for the controls, generated replies and standalone recovery commands.
+
+```powershell
+.\ViewPair.cmd
+.\build\SpikingRenderer.exe recover --dir out/dual --mode pair8 --distilled 1
+```
+
+## Original single-cloud experiment
+
+The following commands and file formats describe the earlier `train` path. It learns one 3D point per group and supports a separate lossless correction stream.
+
+[Launch the Windows viewer](View.cmd) · [Recovery measurements](RESULTS.md)
+
+![Qwen coordinates colored by tensor type](docs/results/learned/render.png)
+
+Orange shows token embeddings, teal shows MLP gate projections, blue shows up and down projections, magenta shows attention matrices and white shows one-dimensional tensors. These labels are applied **after** training. Positions depend on weights alone. Clouds can overlap and additive blending mixes the colors. The camera frames the dense part of the distribution using the 99.5th percentile radius. Distant outliers, especially one-dimensional tensors, remain in the data and may be outside the frame.
+
+### Explore the cloud
+
+Double-click `View.cmd`. Drag to orbit, scroll to zoom, use Space to pause or resume rotation, R to reset and Esc to close. The viewer reads the saved coordinates once. It needs no Qwen model or side data for `--color xyz`. The tensor colors in the launcher also use the saved safetensors header.
+
+```powershell
+.\build\SpikingRenderer.exe view --angle 126 --zoom 0.95 --color tensor
+.\build\SpikingRenderer.exe render --angle 126 --zoom 0.95 --color xyz --out out/learned/coordinates.png
+.\build\SpikingRenderer.exe render --color tensor --angle 126 --zoom 0.95 --exposure 0.78 --frames 300 --width 1600 --height 1000 --out build/orbit/cloud.png
+ffmpeg -framerate 30 -i build/orbit/cloud_%04d.png -frames:v 300 -pix_fmt yuv420p -c:v libx264 -preset fast -crf 15 -movflags +faststart out/learned/orbit.mp4
+```
+
+## Recover weights from saved data
+
+The default directory is `out/learned`. Each recovery command writes a full BF16 safetensors file there. The file it writes will replace a previous run of the same mode. Use a separate `--dir` for a new experiment. The original Qwen checkpoint is unnecessary for decoding.
+
+```powershell
+.\build\SpikingRenderer.exe recover --mode protected
+.\build\SpikingRenderer.exe recover --mode exact
+Get-FileHash .\models\qwen2.5-0.5b-instruct.safetensors, .\out\learned\exact.safetensors
+```
+
+Each mode reads `network.bin` (shared rank means and parameters), `layout.bin` (the original header) and `seed.txt`. Keep the additional files for the desired recovery path together with them. The neural decoder reads only the three coordinates for each chunk and its shared parameters. Order and corrections are applied separately.
+
+| Mode | Additional files | Reconstruction |
+|---|---|---|
+| `xyz` | xyz.fp16 | Decode ranks and assign their mean to each chunk position. Positions are unknown. |
+| `rank` | order.u7 | Assign the shared training-set mean for each rank to its correct position. |
+| `ordered` | xyz.fp16, order.u7 | Decode each point, sort the estimates and place them at their original indices. |
+| `refined` | ordered files plus detail.q4 | Add quantized error corrections. |
+| `protected` | refined files plus vectors.bf16 | Restore all 1D tensors verbatim. |
+| `exact` | ordered files plus exact.rice | Apply lossless BF16 corrections with page checksums. |
+| `control` | order.u7, control.q4, vectors.bf16 | Repeat the protected method using rank means alone. |
+| `control-exact` | order.u7, control.rice | Repeat the lossless method using rank means alone. |
+
+The last two controls require training with `--controls 1`. The correction streams are specific to the corresponding predictor and scramble. Mixing files across runs invalidates results. The exact stream also depends on reproducing the predictor's floating-point rounding. Verify the recovered SHA-256 before using the output on a different GPU or toolchain.
+
+## Build and reproduce
+
+Tested on Windows with Visual Studio 2026 C++ tools, Ninja, CMake 4.4, CUDA 13.3 and an RTX 5080. CMake downloads pinned headers for nlohmann/json and stb_image_write. The model script checks the SHA-256 of the [Qwen2.5-0.5B-Instruct weights](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/model.safetensors), configuration and tokenizer. Python is optional for the core application. CTest runs an additional synthetic round trip when Python is available.
+
+```powershell
+.\build.ps1
+.\fetch-qwen.ps1
+.\build\SpikingRenderer.exe train --dir out/repeat --seed 42 --steps 8000 --ticks 8 --controls 1 --color tensor
+foreach ($mode in 'xyz','rank','ordered','refined','protected','exact','control','control-exact') {
+    .\build\SpikingRenderer.exe recover --dir out/repeat --mode $mode
+    if ($LASTEXITCODE) { throw "Failed to decode $mode" }
+}
+```
+
+Budget about 10 GB of disk for a full run including the original and all eight expanded checkpoints. Each individual reconstructed checkpoint is 988 MB. To fit the whole file in memory the application needs several GB of free GPU and host memory. The loader accepts one dense BF16 safetensors file with finite values, contiguous nonempty tensors, each divisible by 128, and between 32 chunks and 2,147,483,647 weights total. Shards, quantized formats and extreme values outside the scale range of the FP16 bottleneck are outside the tested scope.
+
+## Independent evaluation
+
+The separate evaluator uses CUDA PyTorch and Hugging Face's Qwen2 implementation. The tested environment had Python 3.14, PyTorch 2.11.0+cu128, local Transformers 4.57.3, tokenizers 0.22.2 and safetensors 0.8.0. Evaluation, PLY export and the paired experiment's optional distillation and packaging use Python. The network training, rank encoding, weight reconstruction and renderer all run in the native application.
+
+```powershell
+# Run the installation line once in a Python environment with CUDA PyTorch.
+python -m pip install --target build/hf --only-binary=:all: transformers==4.57.3 safetensors==0.8.0
+$env:PYTHONPATH = (Resolve-Path build/hf).Path
+$env:HF_HUB_OFFLINE = '1'
+python tools/evaluate.py --dir out/repeat
+python tools/export_cloud.py --dir out/repeat
+```
+
+## What the network learns
+
+1. [data.cu](src/data.cu) scrambles indices bijectively across each tensor and sorts each 128-value group. The separate permutation stream stores the original lane of each rank in seven bits. Changing the seed requires retraining or re-encoding the source.
+2. [network.cu](src/network.cu) estimates a shared 128-value mean rank profile on training data. It centers each chunk on that profile and divides the residual by its RMS. At eight ticks, each group of 16 consecutive ranks enters the same learned projection and 128 leaky integrate-and-fire neurons. Two and four ticks pool adjacent ranks.
+3. A learned linear projection of the binary spike sequence produces three coordinates. Multiplying all three by the residual RMS folds scale into position. The saved code is exactly six bytes per chunk, with no extra per-chunk normalization channel. The linear decoder uses three populated WMMA lanes, then adds the shared mean. The remaining 13 lanes are zero padding.
+4. The objective combines normalized rank reconstruction, a small firing penalty and a similarity term. The last term compares overlap of Gaussian projections on the XY, XZ and YZ planes against a similarity computed from the original weights. It is a pairwise analytic training term. Training uses no posed target images and does not backpropagate through final PNG rasterization. Gradients use backpropagation through time with a triangular spike surrogate and Adam.
+5. [render.cu](src/render.cu) applies a common translation and uniform magnification for viewing. Gaussian splats, bloom and tone mapping affect appearance. The [PLY exporter](tools/export_cloud.py) retains all raw positions at their original scale and verifies them after export.
+6. [codec.cpp](src/codec.cpp) codes changes in residuals in monotone BF16 integer space, with Rice codes and a literal fallback. The lossy path in [data.cu](src/data.cu) uses 64 bytes of nibble codes, a BF16 step and two exact exceptional values for each 128-weight chunk.
+
+## Research context
+
+[Weight-space learning](https://arxiv.org/abs/2510.02096) inspired using model parameters as data. [SpikingNeRF](https://arxiv.org/abs/2309.10987) motivated mapping ordered samples to time, and [adaptive time-step training](https://arxiv.org/abs/2507.23033) motivated supporting different temporal budgets. The sorted-weight autoencoder and correction streams here are an independent experiment.

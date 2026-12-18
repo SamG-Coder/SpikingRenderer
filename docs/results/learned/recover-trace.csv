@@ -1,0 +1,5 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+66.2,58224793,290,200775.1,4064.0,800,46986556,2757637.4,"sr::<unnamed>::inverse(const float *, const unsigned char *, const unsigned char *, unsigned short *, unsigned int, unsigned int, unsigned int, int *)"
+24.3,21359685,3770,5665.7,5345.0,2080,327970,8391.7,"sr::<unnamed>::finish(const float *, const float *, float *, int)"
+4.8,4221241,3770,1119.7,1120.0,896,1664,29.6,"sr::<unnamed>::packedPoints(const __half *, __half *, int, int)"
+4.7,4106741,3770,1089.3,1088.0,1056,1280,21.2,"void sr::<unnamed>::tensorProduct<(bool)0, (bool)0>(const __half *, const __half *, float *, int, int, int)"

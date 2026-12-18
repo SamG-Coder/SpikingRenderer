@@ -1,0 +1,16 @@
+/build*/
+/models/
+/out/
+*.user
+.vs/
+__pycache__/
+*.safetensors
+*.parquet
+*.bf16
+*.fp16
+*.nrn
+*.zip
+*.pyc
+/.venv/
+.env
+.env.*

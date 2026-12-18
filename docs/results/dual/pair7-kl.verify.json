@@ -1,0 +1,19 @@
+{
+  "mode": "pair7-kl",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "pair7-kl.bf16",
+    "network.bin",
+    "xyz.fp16",
+    "order/network.bin",
+    "order/xyz.fp16",
+    "pair.scale",
+    "pair7.book",
+    "pair7.codes"
+  ],
+  "payload_bytes": 502094356,
+  "zip_bytes": 502095362,
+  "zip_sha256": "d89ac34c60437f2e1d2a3126681755eacedf15231eb960a3d257522093e6f9ff",
+  "decoded_sha256": "fb3180f7d58a39e1b252bb4271deb1ef67956fb70e913963bda075ed4e4ea98c"
+}

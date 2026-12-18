@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "seed": 42,
+  "zip_bytes": 391256194,
+  "samples": [
+    {
+      "tokens": 8192,
+      "agreement": 8084,
+      "percent": 98.681640625,
+      "bootstrap_95_percent": [
+        98.4619140625,
+        98.9013671875
+      ],
+      "mean_kl": 0.0009361209406706277,
+      "input_sha256": "a995b2cc3f0d053d9d359a2d82200c1feb3cfadbe9445db7353c1643c27015e6"
+    },
+    {
+      "tokens": 32768,
+      "agreement": 32352,
+      "percent": 98.73046875,
+      "bootstrap_95_percent": [
+        98.6083984375,
+        98.8494873046875
+      ],
+      "mean_kl": 0.0007931278533116316,
+      "input_sha256": "6d062d29e06134aadd71d35c2d8ef144fb2d6e317d971a936d258a08099a8baf"
+    },
+    {
+      "tokens": 32768,
+      "agreement": 32342,
+      "percent": 98.699951171875,
+      "bootstrap_95_percent": [
+        98.5687255859375,
+        98.828125
+      ],
+      "mean_kl": 0.0008476629023729228,
+      "input_sha256": "7915b49dd8f33d07685f749a17dc58cc129c2c0b72d027733e982f669db901b2"
+    }
+  ],
+  "bitwise_equivalent_modes": [
+    "direct-kl",
+    "neuron-kl",
+    "static-kl",
+    "pulse-kl"
+  ],
+  "weights_per_gain": [
+    27039515,
+    247201092,
+    212730026,
+    6803740,
+    186843
+  ],
+  "hit_percent": 5.1619390701313685,
+  "exact_sequences": 15,
+  "ended_exact_sequences": 15
+}

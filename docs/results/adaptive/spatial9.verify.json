@@ -1,0 +1,14 @@
+{
+  "mode": "spatial9",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "vectors.bf16",
+    "spatial9.asd",
+    "network.bin"
+  ],
+  "payload_bytes": 560820137,
+  "zip_bytes": 560820645,
+  "zip_sha256": "d8275820d31e8ad86e8f773426843a04082c6b77dfab855f028657e190858230",
+  "decoded_sha256": "5022d7eb17a88e4a7dcb3b33b309ed6c34024a18f45249921512b07e273251e5"
+}

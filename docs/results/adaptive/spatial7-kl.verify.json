@@ -1,0 +1,14 @@
+{
+  "mode": "spatial7-kl",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "spatial7-kl.bf16",
+    "spatial7.asd",
+    "network.bin"
+  ],
+  "payload_bytes": 437084959,
+  "zip_bytes": 437085475,
+  "zip_sha256": "a40ae7f3b1291150339da6d7a1646449be7a0936e89ed725dea7dbf5768966a0",
+  "decoded_sha256": "fc71c7d6247290dc0019379c0cf1881be26ad0d488ba0530a75af45fdc4571c6"
+}

@@ -1,0 +1,806 @@
+{
+  "probe_sha256": "94a6b5ccacc9362b72f557d0800354dafc58741734995ecbc24a964e84214747",
+  "original": {
+    "development": {
+      "tokens": 650,
+      "correct": 356,
+      "agreement": 650,
+      "mean_kl": 0.0,
+      "nll": 2.2122762203216553
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 189,
+      "agreement": 340,
+      "mean_kl": 0.0,
+      "nll": 2.1671407222747803
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 545,
+      "agreement": 990,
+      "mean_kl": 0.0,
+      "nll": 2.196775436401367
+    }
+  },
+  "spatial9": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 257855419,
+        "exact_fraction": 0.5219399110789348,
+        "sign_fraction": 0.9990463709484145,
+        "cosine": 0.9999992199564393,
+        "relative_l2": 0.0012490363838499362,
+        "rmse": 4.866371014711804e-05,
+        "mae": 2.8355404390865038e-05
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 257783867,
+        "exact_fraction": 0.5218706624124919,
+        "sign_fraction": 0.99904623281193,
+        "cosine": 0.999996656706719,
+        "relative_l2": 0.0025858604265907533,
+        "rmse": 4.866723457331828e-05,
+        "mae": 2.835951176980342e-05
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 356,
+      "agreement": 646,
+      "mean_kl": 0.00010992126044584438,
+      "nll": 2.2121427059173584
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 189,
+      "agreement": 340,
+      "mean_kl": 0.00010622639092616737,
+      "nll": 2.166605234146118
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 545,
+      "agreement": 986,
+      "mean_kl": 0.00010865233343793079,
+      "nll": 2.1965036392211914
+    }
+  },
+  "scalar9": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 263263758,
+        "exact_fraction": 0.5328872395767885,
+        "sign_fraction": 0.9990840627802243,
+        "cosine": 0.9999993546495745,
+        "relative_l2": 0.0011360902392743854,
+        "rmse": 4.426321508314123e-05,
+        "mae": 2.569350906985259e-05
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 263192206,
+        "exact_fraction": 0.5328195766689504,
+        "sign_fraction": 0.9990839301035327,
+        "cosine": 0.9999972339795733,
+        "relative_l2": 0.0023520297957378058,
+        "rmse": 4.426642080737545e-05,
+        "mae": 2.5697230863996375e-05
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 355,
+      "agreement": 645,
+      "mean_kl": 0.00010204853606410325,
+      "nll": 2.210667371749878
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 189,
+      "agreement": 340,
+      "mean_kl": 0.000108095642644912,
+      "nll": 2.1660969257354736
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 544,
+      "agreement": 985,
+      "mean_kl": 0.00010412529081804678,
+      "nll": 2.1953604221343994
+    }
+  },
+  "spatial8": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 146138970,
+        "exact_fraction": 0.29580825294568314,
+        "sign_fraction": 0.9980546998858181,
+        "cosine": 0.9999962555711275,
+        "relative_l2": 0.002736582304374373,
+        "rmse": 0.00010661999103927356,
+        "mae": 7.593148136541257e-05
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 146067418,
+        "exact_fraction": 0.2957062483221355,
+        "sign_fraction": 0.9980544181023313,
+        "cosine": 0.9999839512648865,
+        "relative_l2": 0.005665503404455197,
+        "rmse": 0.00010662771289789781,
+        "mae": 7.594248030455733e-05
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 355,
+      "agreement": 647,
+      "mean_kl": 0.00047148103476502,
+      "nll": 2.211911916732788
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 188,
+      "agreement": 338,
+      "mean_kl": 0.0007029820699244738,
+      "nll": 2.1679306030273438
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 543,
+      "agreement": 985,
+      "mean_kl": 0.0005509864422492683,
+      "nll": 2.196807384490967
+    }
+  },
+  "scalar8": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 150175597,
+        "exact_fraction": 0.30397902067904936,
+        "sign_fraction": 0.9983145834569419,
+        "cosine": 0.9999966157404148,
+        "relative_l2": 0.0026016421453375683,
+        "rmse": 0.00010136258711455169,
+        "mae": 7.198670798442565e-05
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 150104045,
+        "exact_fraction": 0.3038781996196236,
+        "sign_fraction": 0.9983143393184942,
+        "cosine": 0.9999854949621633,
+        "relative_l2": 0.005386138910575844,
+        "rmse": 0.000101369928210343,
+        "mae": 7.199713550942734e-05
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 354,
+      "agreement": 643,
+      "mean_kl": 0.0004071340663358569,
+      "nll": 2.209775924682617
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 188,
+      "agreement": 339,
+      "mean_kl": 0.0005636211135424674,
+      "nll": 2.168398857116699
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 542,
+      "agreement": 982,
+      "mean_kl": 0.0004608771705534309,
+      "nll": 2.1955654621124268
+    }
+  },
+  "spatial7": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 73505956,
+        "exact_fraction": 0.14878761240388005,
+        "sign_fraction": 0.9963090140611888,
+        "cosine": 0.9999842914606036,
+        "relative_l2": 0.005605141080913323,
+        "rmse": 0.00021838191779050779,
+        "mae": 0.00016488105183657008
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 73434404,
+        "exact_fraction": 0.1486643113292522,
+        "sign_fraction": 0.9963084794090393,
+        "cosine": 0.9999326757049061,
+        "relative_l2": 0.011604235628362013,
+        "rmse": 0.00021839773390790597,
+        "mae": 0.00016490493543033994
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 355,
+      "agreement": 634,
+      "mean_kl": 0.0019461362389847636,
+      "nll": 2.2142579555511475
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 187,
+      "agreement": 335,
+      "mean_kl": 0.00241284747608006,
+      "nll": 2.1783807277679443
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 542,
+      "agreement": 969,
+      "mean_kl": 0.0021064206957817078,
+      "nll": 2.2019362449645996
+    }
+  },
+  "scalar7": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 80111818,
+        "exact_fraction": 0.16215891574220437,
+        "sign_fraction": 0.9959657797435817,
+        "cosine": 0.9999872324911923,
+        "relative_l2": 0.005053258467342786,
+        "rmse": 0.0001968800176943315,
+        "mae": 0.0001521876024502078
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 80040266,
+        "exact_fraction": 0.16203755154736682,
+        "sign_fraction": 0.9959651953727476,
+        "cosine": 0.9999452803140902,
+        "relative_l2": 0.010461681713193609,
+        "rmse": 0.00019689427655561782,
+        "mae": 0.0001522096473536897
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 355,
+      "agreement": 638,
+      "mean_kl": 0.0017293953569605947,
+      "nll": 2.2138118743896484
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 188,
+      "agreement": 336,
+      "mean_kl": 0.0016643359558656812,
+      "nll": 2.1579277515411377
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 543,
+      "agreement": 974,
+      "mean_kl": 0.0017070521134883165,
+      "nll": 2.1946194171905518
+    }
+  },
+  "spatial9-kl": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 257855419,
+        "exact_fraction": 0.5219399110789348,
+        "sign_fraction": 0.9990463709484145,
+        "cosine": 0.9999992199564393,
+        "relative_l2": 0.0012490363838499362,
+        "rmse": 4.866371014711804e-05,
+        "mae": 2.8355404390865038e-05
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 257783867,
+        "exact_fraction": 0.5218706624124919,
+        "sign_fraction": 0.99904623281193,
+        "cosine": 0.999996656706719,
+        "relative_l2": 0.0025858604265907533,
+        "rmse": 4.866723457331828e-05,
+        "mae": 2.835951176980342e-05
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 356,
+      "agreement": 646,
+      "mean_kl": 0.00010992126044584438,
+      "nll": 2.2121427059173584
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 189,
+      "agreement": 340,
+      "mean_kl": 0.00010622639092616737,
+      "nll": 2.166605234146118
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 545,
+      "agreement": 986,
+      "mean_kl": 0.00010865233343793079,
+      "nll": 2.1965036392211914
+    }
+  },
+  "scalar9-kl": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 263263758,
+        "exact_fraction": 0.5328872395767885,
+        "sign_fraction": 0.9990840627802243,
+        "cosine": 0.9999993546495745,
+        "relative_l2": 0.0011360902392743854,
+        "rmse": 4.426321508314123e-05,
+        "mae": 2.569350906985259e-05
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 263192206,
+        "exact_fraction": 0.5328195766689504,
+        "sign_fraction": 0.9990839301035327,
+        "cosine": 0.9999972339795733,
+        "relative_l2": 0.0023520297957378058,
+        "rmse": 4.426642080737545e-05,
+        "mae": 2.5697230863996375e-05
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 355,
+      "agreement": 645,
+      "mean_kl": 0.00010204853606410325,
+      "nll": 2.210667371749878
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 189,
+      "agreement": 340,
+      "mean_kl": 0.000108095642644912,
+      "nll": 2.1660969257354736
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 544,
+      "agreement": 985,
+      "mean_kl": 0.00010412529081804678,
+      "nll": 2.1953604221343994
+    }
+  },
+  "spatial8-kl": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 146138970,
+        "exact_fraction": 0.29580825294568314,
+        "sign_fraction": 0.9980546998858181,
+        "cosine": 0.9999962555711275,
+        "relative_l2": 0.002736582304374373,
+        "rmse": 0.00010661999103927356,
+        "mae": 7.593148136541257e-05
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 146067418,
+        "exact_fraction": 0.2957062483221355,
+        "sign_fraction": 0.9980544181023313,
+        "cosine": 0.9999839512648865,
+        "relative_l2": 0.005665503404455197,
+        "rmse": 0.00010662771289789781,
+        "mae": 7.594248030455733e-05
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 355,
+      "agreement": 647,
+      "mean_kl": 0.00047148103476502,
+      "nll": 2.211911916732788
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 188,
+      "agreement": 338,
+      "mean_kl": 0.0007029820699244738,
+      "nll": 2.1679306030273438
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 543,
+      "agreement": 985,
+      "mean_kl": 0.0005509864422492683,
+      "nll": 2.196807384490967
+    }
+  },
+  "scalar8-kl": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 150175597,
+        "exact_fraction": 0.30397902067904936,
+        "sign_fraction": 0.9983145834569419,
+        "cosine": 0.9999966157404148,
+        "relative_l2": 0.0026016421453375683,
+        "rmse": 0.00010136258711455169,
+        "mae": 7.198670798442565e-05
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 150104045,
+        "exact_fraction": 0.3038781996196236,
+        "sign_fraction": 0.9983143393184942,
+        "cosine": 0.9999854949621633,
+        "relative_l2": 0.005386138910575844,
+        "rmse": 0.000101369928210343,
+        "mae": 7.199713550942734e-05
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 43904,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 27648,
+        "exact_fraction": 1.0,
+        "sign_fraction": 1.0,
+        "cosine": 1.0,
+        "relative_l2": 0.0,
+        "rmse": 0.0,
+        "mae": 0.0
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 354,
+      "agreement": 643,
+      "mean_kl": 0.0004071340663358569,
+      "nll": 2.209775924682617
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 188,
+      "agreement": 339,
+      "mean_kl": 0.0005636211135424674,
+      "nll": 2.168398857116699
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 542,
+      "agreement": 982,
+      "mean_kl": 0.0004608771705534309,
+      "nll": 2.1955654621124268
+    }
+  },
+  "spatial7-kl": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 73475228,
+        "exact_fraction": 0.1487254141004671,
+        "sign_fraction": 0.9963088379595096,
+        "cosine": 0.9999837771478506,
+        "relative_l2": 0.00569616963517106,
+        "rmse": 0.00022192848155501213,
+        "mae": 0.0001651411109364103
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 73434404,
+        "exact_fraction": 0.1486643113292522,
+        "sign_fraction": 0.9963084794090393,
+        "cosine": 0.9999326757049061,
+        "relative_l2": 0.011604235628362013,
+        "rmse": 0.00021839773390790597,
+        "mae": 0.00016490493543033994
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 29725,
+        "exact_fraction": 0.6770453717201166,
+        "sign_fraction": 0.9998861151603499,
+        "cosine": 0.9999981582700314,
+        "relative_l2": 0.0019192478069411606,
+        "rmse": 0.003620831592166502,
+        "mae": 0.0018462619972320236
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 11099,
+        "exact_fraction": 0.40143952546296297,
+        "sign_fraction": 0.9970341435185185,
+        "cosine": 0.9999997660859292,
+        "relative_l2": 0.0006839808773100445,
+        "rmse": 0.002661698853388221,
+        "mae": 0.0017151124931708047
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 353,
+      "agreement": 630,
+      "mean_kl": 0.0019174134358763695,
+      "nll": 2.211928606033325
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 187,
+      "agreement": 334,
+      "mean_kl": 0.002520206617191434,
+      "nll": 2.175487995147705
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 540,
+      "agreement": 964,
+      "mean_kl": 0.002124433172866702,
+      "nll": 2.199413537979126
+    }
+  },
+  "scalar7-kl": {
+    "weights": {
+      "all": {
+        "values": 494032768,
+        "exact": 80082063,
+        "exact_fraction": 0.1620986869437778,
+        "sign_fraction": 0.9959656198351604,
+        "cosine": 0.9999867595830711,
+        "relative_l2": 0.0051459850011855044,
+        "rmse": 0.0002004927364463348,
+        "mae": 0.00015243132432422174
+      },
+      "matrix": {
+        "values": 493961216,
+        "exact": 80040266,
+        "exact_fraction": 0.16203755154736682,
+        "sign_fraction": 0.9959651953727476,
+        "cosine": 0.9999452803140902,
+        "relative_l2": 0.010461681713193609,
+        "rmse": 0.00019689427655561782,
+        "mae": 0.0001522096473536897
+      },
+      "norm": {
+        "values": 43904,
+        "exact": 30343,
+        "exact_fraction": 0.6911215379008746,
+        "sign_fraction": 0.9998861151603499,
+        "cosine": 0.9999982905689255,
+        "relative_l2": 0.0018490322448862714,
+        "rmse": 0.0034883636927995785,
+        "mae": 0.0017335329397578803
+      },
+      "bias": {
+        "values": 27648,
+        "exact": 11454,
+        "exact_fraction": 0.4142795138888889,
+        "sign_fraction": 0.9973234953703703,
+        "cosine": 0.9999997910420683,
+        "relative_l2": 0.0006464642515093637,
+        "rmse": 0.0025157036023668944,
+        "mae": 0.0016021976943765939
+      }
+    },
+    "development": {
+      "tokens": 650,
+      "correct": 354,
+      "agreement": 637,
+      "mean_kl": 0.0017027313588187099,
+      "nll": 2.212726354598999
+    },
+    "check": {
+      "tokens": 340,
+      "correct": 187,
+      "agreement": 335,
+      "mean_kl": 0.0017324533546343446,
+      "nll": 2.1584155559539795
+    },
+    "behavior": {
+      "tokens": 990,
+      "correct": 541,
+      "agreement": 972,
+      "mean_kl": 0.0017129391198977828,
+      "nll": 2.1940741539001465
+    }
+  }
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "windows": 64,
+    "first": "spatial7-kl",
+    "second": "scalar7-kl",
+    "difference_pp": 0.1708984375,
+    "bootstrap_95_pp": [
+      -0.20751953125,
+      0.54931640625
+    ]
+  },
+  {
+    "windows": 64,
+    "first": "spatial7-kl",
+    "second": "flat8-kl",
+    "difference_pp": -0.7568359375,
+    "bootstrap_95_pp": [
+      -1.13525390625,
+      -0.37841796875
+    ]
+  },
+  {
+    "windows": 64,
+    "first": "spatial7-kl",
+    "second": "pair8-kl",
+    "difference_pp": -0.40283203125,
+    "bootstrap_95_pp": [
+      -0.8056640625,
+      -0.0244140625
+    ]
+  },
+  {
+    "windows": 64,
+    "first": "spatial8-kl",
+    "second": "scalar8-kl",
+    "difference_pp": -0.01220703125,
+    "bootstrap_95_pp": [
+      -0.244140625,
+      0.23193359375
+    ]
+  },
+  {
+    "windows": 64,
+    "first": "spatial8-kl",
+    "second": "flat8-kl",
+    "difference_pp": 0.28076171875,
+    "bootstrap_95_pp": [
+      0.0244140625,
+      0.54931640625
+    ]
+  },
+  {
+    "windows": 64,
+    "first": "spatial8-kl",
+    "second": "pair8-kl",
+    "difference_pp": 0.634765625,
+    "bootstrap_95_pp": [
+      0.30517578125,
+      0.96435546875
+    ]
+  },
+  {
+    "windows": 64,
+    "first": "spatial9-kl",
+    "second": "scalar9-kl",
+    "difference_pp": 0.0,
+    "bootstrap_95_pp": [
+      -0.13427734375,
+      0.12237548828124556
+    ]
+  },
+  {
+    "windows": 64,
+    "first": "spatial9-kl",
+    "second": "flat8-kl",
+    "difference_pp": 1.01318359375,
+    "bootstrap_95_pp": [
+      0.732421875,
+      1.30615234375
+    ]
+  },
+  {
+    "windows": 64,
+    "first": "spatial9-kl",
+    "second": "pair8-kl",
+    "difference_pp": 1.3671875,
+    "bootstrap_95_pp": [
+      1.03759765625,
+      1.708984375
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial7-kl",
+    "second": "scalar7-kl",
+    "difference_pp": -0.445556640625,
+    "bootstrap_95_pp": [
+      -0.6561279296875,
+      -0.2288818359375
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial7-kl",
+    "second": "flat8-kl",
+    "difference_pp": -1.3031005859375,
+    "bootstrap_95_pp": [
+      -1.5106201171875,
+      -1.1016845703125
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial7-kl",
+    "second": "pair8-kl",
+    "difference_pp": -0.8209228515625,
+    "bootstrap_95_pp": [
+      -1.031494140625,
+      -0.616455078125
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial8-kl",
+    "second": "scalar8-kl",
+    "difference_pp": -0.13427734375,
+    "bootstrap_95_pp": [
+      -0.29296875,
+      0.0244140625
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial8-kl",
+    "second": "flat8-kl",
+    "difference_pp": 0.177001953125,
+    "bootstrap_95_pp": [
+      0.0091552734375,
+      0.3387451171875
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial8-kl",
+    "second": "pair8-kl",
+    "difference_pp": 0.6591796875,
+    "bootstrap_95_pp": [
+      0.482177734375,
+      0.8392333984375
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial9-kl",
+    "second": "scalar9-kl",
+    "difference_pp": -0.0640869140625,
+    "bootstrap_95_pp": [
+      -0.15869140625,
+      0.030517578125
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial9-kl",
+    "second": "flat8-kl",
+    "difference_pp": 0.9765625,
+    "bootstrap_95_pp": [
+      0.84228515625,
+      1.11083984375
+    ]
+  },
+  {
+    "windows": 256,
+    "first": "spatial9-kl",
+    "second": "pair8-kl",
+    "difference_pp": 1.458740234375,
+    "bootstrap_95_pp": [
+      1.2939453125,
+      1.6265869140625
+    ]
+  }
+]

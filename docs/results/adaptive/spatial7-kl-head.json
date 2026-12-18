@@ -1,0 +1,41 @@
+{
+  "mode": "spatial7-kl",
+  "selected": 0,
+  "bytes": 3072,
+  "training_positions": 16384,
+  "validation_positions": 1024,
+  "history": [
+    {
+      "step": 0,
+      "validation_kl": 0.0018600203620735556
+    },
+    {
+      "step": 1,
+      "validation_kl": 0.001860874763224274
+    },
+    {
+      "step": 4,
+      "validation_kl": 0.001862008823081851
+    },
+    {
+      "step": 8,
+      "validation_kl": 0.0018744463159237057
+    },
+    {
+      "step": 16,
+      "validation_kl": 0.0018952078244183213
+    },
+    {
+      "step": 32,
+      "validation_kl": 0.0018723254033830017
+    },
+    {
+      "step": 48,
+      "validation_kl": 0.0019111181027255952
+    },
+    {
+      "step": 64,
+      "validation_kl": 0.0018889594648499042
+    }
+  ]
+}

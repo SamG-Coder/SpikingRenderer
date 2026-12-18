@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "archive": {
+    "mode": "bits",
+    "zip_bytes": 347388308,
+    "payload_bytes": 347387808,
+    "coded_bytes": 345178854,
+    "overhead_bytes": 2209454,
+    "branching_bits": 3544702703,
+    "wrong_bits": 1125728581,
+    "split_decisions": 511143532
+  },
+  "decoded_sha256": "76a75b5ccc71ea97a717fd0dcb3b7ff28d4c10eca09fc6df766a732fc6fe3f6e",
+  "zip_savings_over_direct": 1735888,
+  "zip_savings_over_local": 16528,
+  "samples": {
+    "held-out": {
+      "positions": 8192,
+      "matches": 8047,
+      "percent": 98.22998046875,
+      "window_bootstrap_95_percent": [
+        97.900390625,
+        98.54736328125
+      ],
+      "mean_kl": 0.0021931483441830803
+    },
+    "replication": {
+      "positions": 32768,
+      "matches": 32216,
+      "percent": 98.3154296875,
+      "window_bootstrap_95_percent": [
+        98.1658935546875,
+        98.4649658203125
+      ],
+      "mean_kl": 0.0017414312625976189
+    },
+    "confirmation": {
+      "positions": 32768,
+      "matches": 32174,
+      "percent": 98.187255859375,
+      "window_bootstrap_95_percent": [
+        98.0377197265625,
+        98.3306884765625
+      ],
+      "mean_kl": 0.0018864309407532944
+    },
+    "fresh": {
+      "positions": 65536,
+      "matches": 64347,
+      "percent": 98.18572998046875,
+      "window_bootstrap_95_percent": [
+        98.07891845703125,
+        98.2879638671875
+      ],
+      "mean_kl": 0.0017961915272546025
+    }
+  },
+  "combined": {
+    "positions": 139264,
+    "matches": 136784,
+    "percent": 98.21920955882352,
+    "window_bootstrap_95_percent": [
+      98.14596737132352,
+      98.291015625
+    ]
+  },
+  "fresh_rounding_only": {
+    "positions": 65536,
+    "matches": 64083,
+    "percent": 97.78289794921875,
+    "window_bootstrap_95_percent": [
+      97.66998291015625,
+      97.8973388671875
+    ]
+  },
+  "vectors": "original",
+  "exact_replies": 9,
+  "prompts": 24,
+  "weight_audit": {
+    "values": 494032768,
+    "exact": 41379022,
+    "exact_fraction": 0.08375764661829072,
+    "sign_fraction": 0.9584807054741762,
+    "cosine": 0.9989349172053185,
+    "relative_l2": 0.04619000330739201,
+    "rmse": 0.0017996088518390228,
+    "mae": 0.0008411668225663529
+  }
+}

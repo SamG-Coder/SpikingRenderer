@@ -1,0 +1,19 @@
+{
+  "mode": "pair8-kl",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "pair8-kl.bf16",
+    "network.bin",
+    "xyz.fp16",
+    "order/network.bin",
+    "order/xyz.fp16",
+    "pair.scale",
+    "pair8.book",
+    "pair8.codes"
+  ],
+  "payload_bytes": 563848452,
+  "zip_bytes": 563849458,
+  "zip_sha256": "001a4e53f7d6d9a3b2efa70fdcf448a52e1fc95c9529a090c11e676bfc49a713",
+  "decoded_sha256": "979fc67586cbc6779636e523d239a3e5b7bc8f2d60c3ba6774a62b71ce779d64"
+}

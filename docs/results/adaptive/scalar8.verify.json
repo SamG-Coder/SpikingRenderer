@@ -1,0 +1,13 @@
+{
+  "mode": "scalar8",
+  "files": [
+    "layout.bin",
+    "seed.txt",
+    "vectors.bf16",
+    "scalar8.asd"
+  ],
+  "payload_bytes": 499511019,
+  "zip_bytes": 499511427,
+  "zip_sha256": "e94b3144e097c674b2726bf23d8fc7662b81dbd1a11befeddf6a28eae3193a47",
+  "decoded_sha256": "3e654df318d8906913d28e8b7b05fff6980b562eae4dd106f64bfe5f9162358b"
+}
