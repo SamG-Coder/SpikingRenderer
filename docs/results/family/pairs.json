@@ -1,0 +1,119 @@
+{
+  "independent": {
+    "zip_bytes": 1614682588,
+    "zip_sha256": "78ef947a0fb1177f2080ec817b3f7c727182eabb462cdf620a8e354e913f6e22",
+    "models": {
+      "small": {
+        "mode": "rate",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "vectors.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 298588624,
+        "zip_bytes": 298589124,
+        "zip_sha256": "ba2ce436dbac26b09f6eea9498d2ff8be0f81772780aa74a29234c759c4c5137",
+        "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089",
+        "network_sha256": "bb31cf41d0f1544575db80882baabe47aad2a6f782b8734dbc75319e72364767",
+        "stream_bytes": 298330786
+      },
+      "large": {
+        "mode": "rate",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "vectors.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 1316092866,
+        "zip_bytes": 1316093366,
+        "zip_sha256": "f8461843275123d4c1fa7369f3ce47e8ce6db4a1919ac4453dae0fd579bdab10",
+        "decoded_sha256": "cb16acfa66e35a9fa43137b1e6d137038455a9c348b07b1ed5f8fec0353a512e",
+        "network_sha256": "a0909b48749b8ec49c00211e6f1176345ff705e06bf9cc85f84a1416384cfb79",
+        "stream_bytes": 1315682092
+      }
+    },
+    "saved_bytes": 0
+  },
+  "parent": {
+    "zip_bytes": 1614594175,
+    "zip_sha256": "faf54743da51c3937a321e5d416c0d39fc097b1b9df3337d1ad8c8ad6879e8a9",
+    "models": {
+      "small": {
+        "mode": "rate",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "vectors.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 298582777,
+        "zip_bytes": 298583277,
+        "zip_sha256": "87d12aeeb0a59b8572ec6784be98cdd73d51185222daef2f127ef043096c4926",
+        "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089",
+        "network_sha256": "a0909b48749b8ec49c00211e6f1176345ff705e06bf9cc85f84a1416384cfb79",
+        "stream_bytes": 298324939
+      },
+      "large": {
+        "mode": "rate",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "vectors.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 1316092866,
+        "zip_bytes": 1316093366,
+        "zip_sha256": "f8461843275123d4c1fa7369f3ce47e8ce6db4a1919ac4453dae0fd579bdab10",
+        "decoded_sha256": "cb16acfa66e35a9fa43137b1e6d137038455a9c348b07b1ed5f8fec0353a512e",
+        "network_sha256": "a0909b48749b8ec49c00211e6f1176345ff705e06bf9cc85f84a1416384cfb79",
+        "stream_bytes": 1315682092
+      }
+    },
+    "saved_bytes": 88413
+  },
+  "mixed": {
+    "zip_bytes": 1614579727,
+    "zip_sha256": "b5d78c500fc17303115757abf2dd06c7eacbc5a60ed93d240e20440f9debea22",
+    "models": {
+      "small": {
+        "mode": "rate",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "vectors.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 298595734,
+        "zip_bytes": 298596234,
+        "zip_sha256": "cf6872088940d3781ea5e8bd7762832e3a8952cce986e0f2121ae87c2c6e9c92",
+        "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089",
+        "network_sha256": "1351966db3b5379d430964bf8a2c90736e1d5802be77570d7374b90dde02741e",
+        "stream_bytes": 298337896
+      },
+      "large": {
+        "mode": "rate",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "vectors.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 1316065461,
+        "zip_bytes": 1316065961,
+        "zip_sha256": "aad38ccf6cd2d3d45646245e82990afb60cf49aebb8d16a002318f3828132ff2",
+        "decoded_sha256": "cb16acfa66e35a9fa43137b1e6d137038455a9c348b07b1ed5f8fec0353a512e",
+        "network_sha256": "1351966db3b5379d430964bf8a2c90736e1d5802be77570d7374b90dde02741e",
+        "stream_bytes": 1315654687
+      }
+    },
+    "saved_bytes": 102861
+  }
+}

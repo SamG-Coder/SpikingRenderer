@@ -77,12 +77,47 @@ with tempfile.TemporaryDirectory() as temp:
     run('rate','--dir',transfer,'--model',hs,'--donor',src,'--targets',targets,
         '--steps','20','--seed','73','--width','193','--height','137')
     assert (transfer/'network.bin').read_bytes()!=(rr/'network.bin').read_bytes()
+    shared=root/'shared'
+    frozen=transfer/'network.bin'
+    run('rate','--dir',shared,'--model',hs,'--network',frozen,'--donor',src,fail=True)
+    run('rate','--dir',shared,'--model',hs,'--network',frozen,'--targets',targets,
+        '--seed','73','--width','193','--height','137')
+    assert not (shared/'network.bin').exists()
+    assert (shared/'rate.nrn').read_bytes()==(transfer/'rate.nrn').read_bytes()
     hs.unlink()
     targets.unlink()
     src.unlink()
     (transfer/'xyz.fp16').unlink()
     run('recover','--dir',transfer,'--mode','rate')
     assert (transfer/'rate.safetensors').read_bytes()==shifted
+    (shared/'xyz.fp16').unlink()
+    run('recover','--dir',shared,'--mode','rate',fail=True)
+    run('recover','--dir',shared,'--mode','rate','--network',frozen)
+    assert (shared/'rate.safetensors').read_bytes()==shifted
+    run('recover','--dir',shared,'--mode','bits','--network',frozen,fail=True)
+    # One rank-one correction affecting only the first input of row zero.
+    (shared/'rate-kl.bf16').write_bytes(raw[-256:])
+    adapter=shared/'adapter.bin'
+    args=['recover','--dir',shared,'--mode','rate','--network',frozen,'--adapter','1']
+    run(*args,fail=True)
+    args+=['--distilled','1']
+    run(*args,fail=True)
+    body=struct.pack('<4sIII',b'LRA1',1,0,1)
+    body+=struct.pack('<H',0x3f80)+bytes(2047*2)+struct.pack('<H',0x3f80)+bytes(127*2)
+    h=2166136261
+    for x in body:
+        h=((h^x)*16777619)&0xffffffff
+    blob=struct.pack('<II',len(body),h)+body
+    adapter.write_bytes(blob)
+    run(*args)
+    target=shared/'rate-kl-adapter.safetensors'
+    first=1+struct.unpack('<f',b'\0\0'+next_rows[:2])[0]
+    expected=prefix+struct.pack('<f',first)[2:]+shifted[len(prefix)+2:]
+    assert target.read_bytes()==expected
+    for bad in [blob[:-1],blob+b'0',blob[:-1]+b'1']:
+        adapter.write_bytes(bad)
+        run(*args,fail=True)
+        assert target.read_bytes()==expected
     (rr/'xyz.fp16').unlink()
     assert (rr/'rate.nrn').stat().st_size < (rr/'tuned.nrn').stat().st_size
     assert (rr/'matches.csv').read_text().splitlines()[1].split(',')[3:5]==['2048','2048']

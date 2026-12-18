@@ -70,16 +70,22 @@ def vector_bytes(net, layout):
     return v.bfloat16().view(torch.int16).cpu().numpy().tobytes()
 
 
-def fit(args, name, teacher, student, train, validation):
+def fit(args, name, teacher, student, train, validation, objective=None, adapters=None):
     restore(student, args.dir/f'{name}.safetensors')
     layout=json.loads((args.dir/'layout.bin').read_bytes()[8:])
     fields=[p.requires_grad_() for p in student.parameters() if p.ndim==1]
     assert vector_bytes(student,layout)==(args.dir/'vectors.bf16').read_bytes()
+    groups=[dict(params=fields,lr=args.lr)]
+    if adapters is not None:
+        factors=adapters.install(student,layout)
+        groups.append(dict(params=factors,lr=adapters.lr))
+        fields=fields+factors
     anchors=[p.detach().clone() for p in fields]
     # Keep FP32 masters. Use the exact BF16 values seen by native recovery for
     # every forward pass, with straight-through gradients through rounding.
     master=[p.detach().clone() for p in fields]
-    optimizer=torch.optim.AdamW(fields,lr=args.lr,weight_decay=0,foreach=True)
+    optimizer=torch.optim.AdamW(groups,lr=args.lr,weight_decay=0,foreach=True)
+    rates=[group['lr'] for group in optimizer.param_groups]
 
     @torch.no_grad()
     def assess():
@@ -93,25 +99,33 @@ def fit(args, name, teacher, student, train, validation):
     history=[dict(step=0,validation_kl=best)]
     best_step=0
     data=vector_bytes(student,layout)
+    if adapters is not None:
+        update=adapters.export()
     print(name, 'initial validation KL', best,flush=True)
     start=time.perf_counter()
     for i,batch in enumerate(train,1):
         optimizer.zero_grad(set_to_none=True)
-        with torch.no_grad():
-            ref=scores(teacher,batch)
-        pred=scores(student,batch)
-        divergence=kl(ref,pred)
+        if objective is None:
+            with torch.no_grad():
+                ref=scores(teacher,batch)
+            pred=scores(student,batch)
+            divergence=kl(ref,pred)
+            del ref, pred
+            loss=divergence
+        else:
+            divergence,loss=objective(teacher,student,batch)
         # Explicit L2 penalty on the change to the recovered model.
-        loss=divergence+args.reg*sum((v-base).square().mean() for v,base in zip(fields,anchors))
+        loss=loss+args.reg*sum((v-base).square().mean() for v,base in zip(fields,anchors))
         loss.backward()
         value=float(divergence.detach())
-        del ref, pred, loss, divergence
+        del loss, divergence
         if not math.isfinite(value):
             raise RuntimeError('Non-finite training divergence')
         with torch.no_grad():
             torch._foreach_copy_(fields,master)
             torch.nn.utils.clip_grad_norm_(fields,1.0)
-            optimizer.param_groups[0]['lr']=args.lr*(.1+.9*math.cos(.5*math.pi*i/len(train))**2)
+            for group,rate in zip(optimizer.param_groups,rates):
+                group['lr']=rate*(.1+.9*math.cos(.5*math.pi*i/len(train))**2)
             optimizer.step()
             torch._foreach_copy_(master,fields)
             for p in fields:
@@ -122,11 +136,17 @@ def fit(args, name, teacher, student, train, validation):
             print(name, i, 'validation KL',score,'seconds',round(time.perf_counter()-start,2),flush=True)
             if score<best:
                 data=vector_bytes(student,layout)
+                if adapters is not None:
+                    update=adapters.export()
                 best_step,best=i,score
     (args.dir/f'{name}-kl.bf16').write_bytes(data)
     summary=dict(mode=name,steps=len(train),selected=best_step,lr=args.lr,reg=args.reg,
                  training_positions=train.numel()-train.shape[0]*train.shape[1],
                  validation_positions=sum(b.numel()-len(b) for b,_ in validation),history=history)
+    if adapters is not None:
+        (args.dir/'adapter.bin').write_bytes(update)
+        summary.update(ranks=adapters.ranks,adapter_lr=adapters.lr,adapter_bytes=len(update))
+        adapters.uninstall()
     (args.dir/f'{name}-train.json').write_text(json.dumps(summary,indent=2)+'\n')
     print(name,'selected',best_step, 'stored bytes', len(data),flush=True)
 

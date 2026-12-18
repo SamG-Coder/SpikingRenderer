@@ -183,7 +183,7 @@ static void fitModel(const Options& o) {
     draw(o,points.p,rows);
 }
 static void recover(const Options& o) {
-    std::string path=o.dir+"/"+o.mode+(o.distilled ? "-kl" : "")+(o.head ? "-head" : "")+".safetensors";
+    std::string path=o.dir+"/"+o.mode+(o.distilled ? "-kl" : "")+(o.head ? "-head" : "")+(o.adapter ? "-adapter" : "")+".safetensors";
     require(!fs::exists(path) || (!fs::is_symlink(path) && fs::hard_link_count(path)==1 &&
         (!fs::exists(o.input) || !fs::equivalent(path,o.input))),"Refusing to overwrite source or link");
     std::string header;
@@ -225,6 +225,7 @@ static void recover(const Options& o) {
             f.read(reinterpret_cast<char*>(data.bf16.data()+t.first),2*t.count);
         require(f && f.peek()==EOF,"Bad vector sidecar");
     }
+    if(o.adapter) foldAdapter(o,data);
     writeSource(path,header,&data);
     std::cout<<"Recovered "<<data.bf16.size()<<" BF16 entries into "<<path<<std::endl;
 }
@@ -274,10 +275,15 @@ static Options parse(int argc, char** argv) {
         if (key=="--model" && fitting) o.input=v;
         else if(key=="--quantum" && (o.command=="neuron" || o.command=="hierarchy" || o.command=="rate")) o.quantum=float(number());
         else if(key=="--donor" && o.command=="rate") o.donor=v;
+        else if(key=="--network" && (o.command=="rate" || o.command=="recover")) {
+            require(!v.empty(),"Expected a frozen network path");
+            o.network=v;
+        }
         else if(key=="--targets" && (o.command=="hierarchy" || o.command=="rate")) o.targets=v;
         else if (key=="--dir") o.dir=v;
         else if (key=="--controls" && fitting) o.controls=integer(0,1)!=0;
         else if (key=="--distilled" && o.command=="recover") o.distilled=integer(0,1)!=0;
+        else if (key=="--adapter" && o.command=="recover") o.adapter=integer(0,1)!=0;
         else if (key=="--error-map" && o.command=="recover") o.errorMap=integer(0,1)!=0;
         else if (key=="--export-cells" && o.command=="recover") o.exportCells=integer(0,1)!=0;
         else if (key=="--head" && o.command=="recover") o.head=integer(0,1)!=0;
@@ -304,6 +310,8 @@ static Options parse(int argc, char** argv) {
     require(o.exposure>0 && o.exposure<=100 && std::abs(o.angle)<=36000, "Bad exposure or angle");
     require(o.zoom>=0.1f && o.zoom<=8.f, "Use a zoom between 0.1 and 8");
     require(!o.dir.empty(),"Empty bundle directory");
+    require(o.network.empty() || (o.donor.empty() && (o.command=="rate" || o.mode=="rate")),
+            "--network requires rate or recover --mode rate and cannot be used with --donor");
     if (!o.allocation.empty()) {
         o.compare=true;
         if (o.image.empty()) o.image=o.dir+"/"+o.allocation+".png";
@@ -311,6 +319,7 @@ static Options parse(int argc, char** argv) {
     if (o.image.empty()) o.image=o.dir+(o.compare ? "/comparison.png" : "/render.png");
     require(fs::path(o.image).extension()==".png","Use .png for frames");
     require(o.quantum>0 && o.quantum<1,"Invalid quantization step");
+    require(!o.adapter || (o.mode=="rate" && o.distilled),"Adapters require --mode rate --distilled 1");
     require(!o.errorMap || o.mode=="bits" || o.mode=="rate","The error map requires --mode bits or rate");
     require(!o.distilled || (pairMode(o.mode) && o.mode!="dual") || spatialMode(o.mode) || neuronMode(o.mode),"Unsupported distilled mode");
     require(!(o.exportCells || o.head) || (spatialMode(o.mode) && o.mode.rfind("spatial",0)==0),
@@ -329,8 +338,10 @@ int entry(int argc, char** argv) {
                      "SpikingRenderer pair [--dir out/dual] [--controls 1] [options]\n"
                      "SpikingRenderer adaptive [--dir out/adaptive] [--controls 1] [options]\n"
                      "SpikingRenderer neuron [--dir out/neuron] [--controls 1] [--quantum 0.00036]\n"
-                     "SpikingRenderer rate [--dir out/rate] [--targets file.safetensors] [--donor file.safetensors] [--controls 1]\n"
+                     "SpikingRenderer rate [--dir out/rate] [--targets file.safetensors] [--donor file.safetensors | --network network.bin] [--controls 1]\n"
                      "SpikingRenderer recover --dir out/rate --mode rate|tuned|bits|direct [--error-map 1]\n"
+                     "Rate only: --network path/to/network.bin (use an external frozen network during encoding or recovery)\n"
+                     "             --distilled 1 --adapter 1 (fold adapter.bin during recovery)\n"
                      "SpikingRenderer hierarchy [--dir out/hierarchy] [--controls 1] [--targets file.safetensors]\n"
                      "SpikingRenderer recover --dir out/hierarchy --mode bits|local|direct [--distilled 1]\n"
                      "SpikingRenderer recover --dir out/neuron --mode neuron|pulse|direct|static [--distilled 1]\n"

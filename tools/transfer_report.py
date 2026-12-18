@@ -59,6 +59,21 @@ def effect(picks,control,ref):
 
 
 @torch.inference_mode()
+def score(net,tokens):
+    chosen=[]
+    loss=torch.zeros((),device='cuda',dtype=torch.float64)
+    for b in tokens.split(2):
+        values=scores(net,b)
+        loss-=values.gather(-1,b[:,1:,None]).double().sum()
+        chosen.append(values.argmax(-1))
+        del values
+    nll=float(loss)/tokens[:,1:].numel()
+    if not math.isfinite(nll):
+        raise RuntimeError('Non-finite model score')
+    return torch.cat(chosen).cpu().numpy(),nll
+
+
+@torch.inference_mode()
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--dir',type=Path,default=Path('out/transfer'))
@@ -85,17 +100,7 @@ def main():
         else:
             net=model()
             restore(net,ORIGINAL if name=='original' else modes[name].with_suffix('.safetensors'))
-        chosen=[]
-        loss=torch.zeros((),device='cuda',dtype=torch.float64)
-        for b in tokens.split(2):
-            values=scores(net,b)
-            loss-=values.gather(-1,b[:,1:,None]).double().sum()
-            chosen.append(values.argmax(-1))
-            del values
-        nll=float(loss)/truth.size
-        if not math.isfinite(nll):
-            raise RuntimeError('Non-finite model score')
-        picks[name]=torch.cat(chosen).cpu().numpy()
+        picks[name],nll=score(net,tokens)
         results['models'][name]=dict(nll=nll,correct=int((picks[name]==truth).sum()),positions=truth.size)
         print(name,results['models'][name],flush=True)
         del net

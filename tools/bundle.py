@@ -11,6 +11,8 @@ from pathlib import Path
 
 
 def files(mode):
+    if mode == 'rate-kl-adapter':
+        return files('rate-kl') + ['adapter.bin']
     if not re.fullmatch(r'dual|(?:(?:pair|flat)[4-8]|(?:spatial|scalar)[7-9]|neuron|pulse|direct|static|bits|local|tuned|rate)(?:-kl)?', mode):
         raise ValueError(f'Unknown bundle mode {mode}')
     base = mode.removesuffix('-kl')
@@ -45,9 +47,12 @@ def bundle(root, mode, exe):
                 z.write(root / name, name)
         with zipfile.ZipFile(archive) as z:
             z.extractall(scratch / 'bundle')
-        command = [exe, 'recover', '--dir', 'bundle', '--mode', mode.removesuffix('-kl')]
-        if mode.endswith('-kl'):
+        base = mode.removesuffix('-adapter')
+        command = [exe, 'recover', '--dir', 'bundle', '--mode', base.removesuffix('-kl')]
+        if base.endswith('-kl'):
             command += ['--distilled', '1']
+        if mode != base:
+            command += ['--adapter', '1']
         subprocess.run(command, check=True, cwd=scratch)
         actual = digest(scratch / 'bundle' / checkpoint)
         if expected != actual:

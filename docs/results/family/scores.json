@@ -1,0 +1,1452 @@
+{
+  "primary_reference": "large",
+  "input_sha256": {
+    "held-out": "a995b2cc3f0d053d9d359a2d82200c1feb3cfadbe9445db7353c1643c27015e6",
+    "replication": "6d062d29e06134aadd71d35c2d8ef144fb2d6e317d971a936d258a08099a8baf",
+    "confirmation": "7915b49dd8f33d07685f749a17dc58cc129c2c0b72d027733e982f669db901b2",
+    "fresh": "e78674480afb29ac01f6c752979522df600094bb30cf5b31ce765a1349bcd8a6",
+    "reserved": "41abb59021f22472e4ecf58009ac61e342c03fadc90be77ef12c7ceb05559059"
+  },
+  "prompts": [
+    "Explain in one sentence why the sky is blue.",
+    "What is 17 times 19? Give the number only.",
+    "Write a two-line poem about a lighthouse.",
+    "How do solar panels work? Use two short sentences.",
+    "List three vegetables in alphabetical order.",
+    "Explain the purpose of a C++ destructor in one sentence.",
+    "Write a Python function to return the larger of two numbers.",
+    "Translate into French: The window is open.",
+    "Name the capital of Japan. Give only the city name.",
+    "Write a short subject line for a postponed meeting.",
+    "Sort these numbers in ascending order: 14, 2, 9, 31.",
+    "Give an analogy for how a neural network learns.",
+    "My dog is called Fern. What is my dog's name?",
+    "Give a one-sentence definition of entropy.",
+    "Name two benefits of regular backups.",
+    "Complete the sequence with a single number: 3, 6, 12, 24,",
+    "Write a short invitation to watch the sunrise.",
+    "Describe a pencil without using the word pencil.",
+    "What is the difference between RAM and disk storage?",
+    "Produce a JSON array containing the first three prime numbers.",
+    "Summarize this in five words: After a long delay, the train reached the station.",
+    "Why might a GPU be good at matrix multiplication?",
+    "Write one line of dialogue for a lost astronaut.",
+    "Explain how to check if a number is even."
+  ],
+  "limit": 256,
+  "models": {
+    "large": {
+      "checkpoint": {
+        "decoded_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+      },
+      "positions": 172032,
+      "correct": 74988,
+      "accuracy_percent": 43.589564732142854,
+      "nll": 3.039224809657326,
+      "perplexity": 20.889043971993022,
+      "large": {
+        "matches": 172032,
+        "positions": 172032,
+        "percent": 100.0,
+        "samples": {
+          "held-out": {
+            "matches": 8192,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 65536,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 32768,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 113179,
+        "positions": 172032,
+        "percent": 65.78950427827381,
+        "samples": {
+          "held-out": {
+            "matches": 5407,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21555,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21603,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43023,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21591,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 23,
+      "small_exact": 2,
+      "completed": 23
+    },
+    "original": {
+      "checkpoint": {
+        "decoded_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+      },
+      "positions": 172032,
+      "correct": 67680,
+      "accuracy_percent": 39.341517857142854,
+      "nll": 3.426958090975963,
+      "perplexity": 30.782861520762875,
+      "large": {
+        "matches": 113179,
+        "positions": 172032,
+        "percent": 65.78950427827381,
+        "samples": {
+          "held-out": {
+            "matches": 5407,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21555,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21603,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43023,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21591,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 172032,
+        "positions": 172032,
+        "percent": 100.0,
+        "samples": {
+          "held-out": {
+            "matches": 8192,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 32768,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 65536,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 32768,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 2,
+      "small_exact": 23,
+      "completed": 23
+    },
+    "baseline": {
+      "checkpoint": {
+        "mode": "rate",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "vectors.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 298588624,
+        "zip_bytes": 298589124,
+        "zip_sha256": "ba2ce436dbac26b09f6eea9498d2ff8be0f81772780aa74a29234c759c4c5137",
+        "decoded_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089"
+      },
+      "positions": 172032,
+      "correct": 67573,
+      "accuracy_percent": 39.279320126488095,
+      "nll": 3.434580826192029,
+      "perplexity": 31.01840773598864,
+      "large": {
+        "matches": 113051,
+        "positions": 172032,
+        "percent": 65.71509951636905,
+        "samples": {
+          "held-out": {
+            "matches": 5398,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21519,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21604,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 42946,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21584,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 167178,
+        "positions": 172032,
+        "percent": 97.17843191964286,
+        "samples": {
+          "held-out": {
+            "matches": 7988,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 31874,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 31838,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 63642,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 31836,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 4,
+      "small_exact": 4,
+      "completed": 21
+    },
+    "large_teacher": {
+      "checkpoint": {
+        "mode": "rate-kl",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 298582777,
+        "zip_bytes": 298583277,
+        "zip_sha256": "3128b175f480663c3de436df52b840f72ccf2a05b4bc8d46d7b353567af0a5f1",
+        "decoded_sha256": "b1c6bd297768d8af35d9a6d4feaec19bb201cb77cec0f94909787f003465dcbf"
+      },
+      "positions": 172032,
+      "correct": 67910,
+      "accuracy_percent": 39.475213913690474,
+      "nll": 3.393107489377504,
+      "perplexity": 29.758282284893596,
+      "large": {
+        "matches": 114179,
+        "positions": 172032,
+        "percent": 66.37079148065477,
+        "samples": {
+          "held-out": {
+            "matches": 5457,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21747,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21767,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43416,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21792,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 159090,
+        "positions": 172032,
+        "percent": 92.47698102678571,
+        "samples": {
+          "held-out": {
+            "matches": 7581,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 30336,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 30267,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 60592,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 30314,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 5,
+      "small_exact": 4,
+      "completed": 18
+    },
+    "control": {
+      "checkpoint": {
+        "mode": "rate-kl",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 298582777,
+        "zip_bytes": 298583277,
+        "zip_sha256": "9e9b0be1d8bbd176ff4a6b892eea253b7426e509d29555bfc7972ca96b063aa9",
+        "decoded_sha256": "ef1938dfa9eb2ad8bb19ade86e855fdd0e5e05cbd8a92e17a3ae22fdbcb8b2f9"
+      },
+      "positions": 172032,
+      "correct": 67903,
+      "accuracy_percent": 39.47114490327381,
+      "nll": 3.3931495505426765,
+      "perplexity": 29.759533979243713,
+      "large": {
+        "matches": 114182,
+        "positions": 172032,
+        "percent": 66.37253534226191,
+        "samples": {
+          "held-out": {
+            "matches": 5453,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21747,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21768,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43415,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21799,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 159088,
+        "positions": 172032,
+        "percent": 92.47581845238095,
+        "samples": {
+          "held-out": {
+            "matches": 7584,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 30336,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 30263,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 60597,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 30308,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 5,
+      "small_exact": 4,
+      "completed": 18
+    },
+    "aligned": {
+      "checkpoint": {
+        "mode": "rate-kl",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 298582777,
+        "zip_bytes": 298583277,
+        "zip_sha256": "e9f9ef298a6d68922189427cf1e30510720ae6fe331f8403703827aa848bc123",
+        "decoded_sha256": "943859820270cacb3b13160328f1fdb39f03d6513b71985b7f1116d3a78a54f7"
+      },
+      "positions": 172032,
+      "correct": 67903,
+      "accuracy_percent": 39.47114490327381,
+      "nll": 3.3937219165175736,
+      "perplexity": 29.77657219950585,
+      "large": {
+        "matches": 114172,
+        "positions": 172032,
+        "percent": 66.36672247023809,
+        "samples": {
+          "held-out": {
+            "matches": 5456,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21740,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21768,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43420,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21788,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 159089,
+        "positions": 172032,
+        "percent": 92.47639973958334,
+        "samples": {
+          "held-out": {
+            "matches": 7592,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 30336,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 30261,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 60585,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 30315,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 5,
+      "small_exact": 4,
+      "completed": 19
+    },
+    "quantized_large": {
+      "checkpoint": {
+        "mode": "rate",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "vectors.bf16",
+          "rate.nrn",
+          "network.bin"
+        ],
+        "payload_bytes": 1316092866,
+        "zip_bytes": 1316093366,
+        "zip_sha256": "f8461843275123d4c1fa7369f3ce47e8ce6db4a1919ac4453dae0fd579bdab10",
+        "decoded_sha256": "cb16acfa66e35a9fa43137b1e6d137038455a9c348b07b1ed5f8fec0353a512e"
+      },
+      "positions": 172032,
+      "correct": 74869,
+      "accuracy_percent": 43.520391555059526,
+      "nll": 3.0489394650857338,
+      "perplexity": 21.092962732933174,
+      "large": {
+        "matches": 165493,
+        "positions": 172032,
+        "percent": 96.19896298363095,
+        "samples": {
+          "held-out": {
+            "matches": 7878,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 31572,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 31569,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 62966,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 31508,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 113176,
+        "positions": 172032,
+        "percent": 65.78776041666666,
+        "samples": {
+          "held-out": {
+            "matches": 5404,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21532,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21630,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43013,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21597,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 12,
+      "small_exact": 2,
+      "completed": 23
+    },
+    "adapter": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 299959625,
+        "zip_bytes": 299960223,
+        "zip_sha256": "03d5caa35f32f47f09ee1754198202cb1b25c3d78894f011a204cbdf9712ca8c",
+        "decoded_sha256": "c3746f6d974f684e35a34d7f01ec5d10842aef8b039c22996e859b04f89c2112"
+      },
+      "positions": 172032,
+      "correct": 69500,
+      "accuracy_percent": 40.39946056547619,
+      "nll": 3.301050717114024,
+      "perplexity": 27.1411416058855,
+      "large": {
+        "matches": 117064,
+        "positions": 172032,
+        "percent": 68.04780505952381,
+        "samples": {
+          "held-out": {
+            "matches": 5567,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 22304,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 22350,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 44468,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 22375,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 148189,
+        "positions": 172032,
+        "percent": 86.14036923363095,
+        "samples": {
+          "held-out": {
+            "matches": 7053,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 28233,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 28247,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 56455,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 28201,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 3,
+      "small_exact": 4,
+      "completed": 18
+    },
+    "aligned_adapter": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 299959625,
+        "zip_bytes": 299960223,
+        "zip_sha256": "048dbe506120f3a3789404015696f0c5294df345e063758c7087787bd1e894c1",
+        "decoded_sha256": "2f581ff0aa0a80589d5a03d22f26c6ae7378759f35889beb83fdd85c0233a139"
+      },
+      "positions": 172032,
+      "correct": 69517,
+      "accuracy_percent": 40.40934244791667,
+      "nll": 3.300798283123669,
+      "perplexity": 27.13429112389076,
+      "large": {
+        "matches": 117015,
+        "positions": 172032,
+        "percent": 68.01932198660714,
+        "samples": {
+          "held-out": {
+            "matches": 5555,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 22314,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 22321,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 44473,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 22352,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 147893,
+        "positions": 172032,
+        "percent": 85.96830822172619,
+        "samples": {
+          "held-out": {
+            "matches": 7050,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 28198,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 28171,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 56338,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 28136,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 3,
+      "small_exact": 4,
+      "completed": 18
+    },
+    "self_adapter": {
+      "checkpoint": {
+        "mode": "rate-kl-adapter",
+        "files": [
+          "layout.bin",
+          "seed.txt",
+          "rate-kl.bf16",
+          "rate.nrn",
+          "network.bin",
+          "adapter.bin"
+        ],
+        "payload_bytes": 299959625,
+        "zip_bytes": 299960223,
+        "zip_sha256": "633da3266c07de4b2987d4d830a560fd09021b7c8803cbb4b4ed6cebf7700bd0",
+        "decoded_sha256": "ca7721ca936d4e73df62ae38f4076a0e500c4eee2c41ff60164feaef55069a22"
+      },
+      "positions": 172032,
+      "correct": 67589,
+      "accuracy_percent": 39.28862072172619,
+      "nll": 3.431483561800831,
+      "perplexity": 30.922484153268087,
+      "large": {
+        "matches": 113079,
+        "positions": 172032,
+        "percent": 65.73137555803571,
+        "samples": {
+          "held-out": {
+            "matches": 5385,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 21493,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 21593,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 43003,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 21605,
+            "positions": 32768
+          }
+        }
+      },
+      "small": {
+        "matches": 166625,
+        "positions": 172032,
+        "percent": 96.85698009672619,
+        "samples": {
+          "held-out": {
+            "matches": 7945,
+            "positions": 8192
+          },
+          "replication": {
+            "matches": 31753,
+            "positions": 32768
+          },
+          "confirmation": {
+            "matches": 31751,
+            "positions": 32768
+          },
+          "fresh": {
+            "matches": 63430,
+            "positions": 65536
+          },
+          "reserved": {
+            "matches": 31746,
+            "positions": 32768
+          }
+        }
+      },
+      "parent_exact": 4,
+      "small_exact": 4,
+      "completed": 20
+    }
+  },
+  "contrasts": {
+    "aligned_vs_control": {
+      "parent_agreement": {
+        "matches_delta": -10,
+        "percentage_points": -0.005812872023809523,
+        "paired_95_percentile_interval_pp": [
+          -0.02966017950148808,
+          0.01861572265624979
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 0,
+        "percentage_points": 0.0,
+        "paired_95_percentile_interval_pp": [
+          -0.015694754464285716,
+          0.016276041666666664
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": 1,
+        "percentage_points": 0.0005812872023809524,
+        "paired_95_percentile_interval_pp": [
+          -0.02906436011904762,
+          0.030226934523809524
+        ]
+      }
+    },
+    "quantized_large_vs_large": {
+      "parent_agreement": {
+        "matches_delta": -6539,
+        "percentage_points": -3.801037016369048,
+        "paired_95_percentile_interval_pp": [
+          -3.8957868303571432,
+          -3.706287202380952
+        ]
+      },
+      "accuracy": {
+        "matches_delta": -119,
+        "percentage_points": -0.06917317708333334,
+        "paired_95_percentile_interval_pp": [
+          -0.12148902529761905,
+          -0.01742408389136926
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -3,
+        "percentage_points": -0.001743861607142857,
+        "paired_95_percentile_interval_pp": [
+          -0.0732421875,
+          0.06859188988095237
+        ]
+      }
+    },
+    "adapter_vs_aligned": {
+      "parent_agreement": {
+        "matches_delta": 2892,
+        "percentage_points": 1.6810825892857144,
+        "paired_95_percentile_interval_pp": [
+          1.5572538829985119,
+          1.804315476190476
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1597,
+        "percentage_points": 0.928315662202381,
+        "paired_95_percentile_interval_pp": [
+          0.8411080496651785,
+          1.014346168154762
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -10900,
+        "percentage_points": -6.3360305059523805,
+        "paired_95_percentile_interval_pp": [
+          -6.493573869977679,
+          -6.179664248511905
+        ]
+      }
+    },
+    "adapter_vs_control": {
+      "parent_agreement": {
+        "matches_delta": 2882,
+        "percentage_points": 1.6752697172619049,
+        "paired_95_percentile_interval_pp": [
+          1.5520368303571428,
+          1.7996651785714284
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1597,
+        "percentage_points": 0.928315662202381,
+        "paired_95_percentile_interval_pp": [
+          0.84228515625,
+          1.014346168154762
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -10899,
+        "percentage_points": -6.33544921875,
+        "paired_95_percentile_interval_pp": [
+          -6.494140625,
+          -6.178501674107143
+        ]
+      }
+    },
+    "aligned_adapter_vs_aligned": {
+      "parent_agreement": {
+        "matches_delta": 2843,
+        "percentage_points": 1.6525995163690477,
+        "paired_95_percentile_interval_pp": [
+          1.5282040550595237,
+          1.7758324032738095
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1614,
+        "percentage_points": 0.9381975446428572,
+        "paired_95_percentile_interval_pp": [
+          0.8504231770833334,
+          1.0230654761904763
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -11196,
+        "percentage_points": -6.508091517857142,
+        "paired_95_percentile_interval_pp": [
+          -6.666782924107142,
+          -6.351725260416667
+        ]
+      }
+    },
+    "aligned_adapter_vs_control": {
+      "parent_agreement": {
+        "matches_delta": 2833,
+        "percentage_points": 1.646786644345238,
+        "paired_95_percentile_interval_pp": [
+          1.5223911830357142,
+          1.770600818452381
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1614,
+        "percentage_points": 0.9381975446428572,
+        "paired_95_percentile_interval_pp": [
+          0.8504231770833334,
+          1.024809337797619
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -11195,
+        "percentage_points": -6.507510230654762,
+        "paired_95_percentile_interval_pp": [
+          -6.6656203497023805,
+          -6.351725260416667
+        ]
+      }
+    },
+    "self_adapter_vs_aligned": {
+      "parent_agreement": {
+        "matches_delta": -1093,
+        "percentage_points": -0.635346912202381,
+        "paired_95_percentile_interval_pp": [
+          -0.7364908854166667,
+          -0.537690662202381
+        ]
+      },
+      "accuracy": {
+        "matches_delta": -314,
+        "percentage_points": -0.18252418154761904,
+        "paired_95_percentile_interval_pp": [
+          -0.2516973586309524,
+          -0.11451357886904763
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": 7536,
+        "percentage_points": 4.380580357142857,
+        "paired_95_percentile_interval_pp": [
+          4.243963332403275,
+          4.520670572916666
+        ]
+      }
+    },
+    "self_adapter_vs_control": {
+      "parent_agreement": {
+        "matches_delta": -1103,
+        "percentage_points": -0.6411597842261905,
+        "paired_95_percentile_interval_pp": [
+          -0.7405598958333333,
+          -0.5429077148437502
+        ]
+      },
+      "accuracy": {
+        "matches_delta": -314,
+        "percentage_points": -0.18252418154761904,
+        "paired_95_percentile_interval_pp": [
+          -0.25111607142857145,
+          -0.11451357886904763
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": 7537,
+        "percentage_points": 4.381161644345238,
+        "paired_95_percentile_interval_pp": [
+          4.243396577380952,
+          4.522995721726191
+        ]
+      }
+    },
+    "control_vs_baseline": {
+      "parent_agreement": {
+        "matches_delta": 1131,
+        "percentage_points": 0.6574358258928571,
+        "paired_95_percentile_interval_pp": [
+          0.5580357142857143,
+          0.756254650297619
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 330,
+        "percentage_points": 0.19182477678571427,
+        "paired_95_percentile_interval_pp": [
+          0.12381417410714285,
+          0.2598353794642857
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -8090,
+        "percentage_points": -4.702613467261905,
+        "paired_95_percentile_interval_pp": [
+          -4.840959821428571,
+          -4.569498697916666
+        ]
+      }
+    },
+    "control_vs_original": {
+      "parent_agreement": {
+        "matches_delta": 1003,
+        "percentage_points": 0.5830310639880952,
+        "paired_95_percentile_interval_pp": [
+          0.4778180803571429,
+          0.6894066220238095
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 223,
+        "percentage_points": 0.12962704613095238,
+        "paired_95_percentile_interval_pp": [
+          0.059872581845238096,
+          0.20054408482142855
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -12944,
+        "percentage_points": -7.524181547619048,
+        "paired_95_percentile_interval_pp": [
+          -7.668340773809524,
+          -7.382347470238096
+        ]
+      }
+    },
+    "control_vs_large_teacher": {
+      "parent_agreement": {
+        "matches_delta": 3,
+        "percentage_points": 0.001743861607142857,
+        "paired_95_percentile_interval_pp": [
+          -0.009300595238095238,
+          0.012788318452380954
+        ]
+      },
+      "accuracy": {
+        "matches_delta": -7,
+        "percentage_points": -0.004069010416666666,
+        "paired_95_percentile_interval_pp": [
+          -0.011625744047619046,
+          0.0029064360119047616
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -2,
+        "percentage_points": -0.0011625744047619048,
+        "paired_95_percentile_interval_pp": [
+          -0.01453218005952381,
+          0.01220703125
+        ]
+      }
+    },
+    "aligned_vs_baseline": {
+      "parent_agreement": {
+        "matches_delta": 1121,
+        "percentage_points": 0.6516229538690476,
+        "paired_95_percentile_interval_pp": [
+          0.5522228422619048,
+          0.7516043526785714
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 330,
+        "percentage_points": 0.19182477678571427,
+        "paired_95_percentile_interval_pp": [
+          0.1232183547247024,
+          0.2609979538690476
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -8089,
+        "percentage_points": -4.702032180059524,
+        "paired_95_percentile_interval_pp": [
+          -4.837472098214286,
+          -4.568336123511905
+        ]
+      }
+    },
+    "aligned_vs_original": {
+      "parent_agreement": {
+        "matches_delta": 993,
+        "percentage_points": 0.5772181919642857,
+        "paired_95_percentile_interval_pp": [
+          0.4725864955357143,
+          0.684175037202381
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 223,
+        "percentage_points": 0.12962704613095238,
+        "paired_95_percentile_interval_pp": [
+          0.05929129464285714,
+          0.19938151041666666
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -12943,
+        "percentage_points": -7.523600260416667,
+        "paired_95_percentile_interval_pp": [
+          -7.668340773809524,
+          -7.381184895833333
+        ]
+      }
+    },
+    "aligned_vs_large_teacher": {
+      "parent_agreement": {
+        "matches_delta": -7,
+        "percentage_points": -0.004069010416666666,
+        "paired_95_percentile_interval_pp": [
+          -0.027901785714285712,
+          0.020345052083333336
+        ]
+      },
+      "accuracy": {
+        "matches_delta": -7,
+        "percentage_points": -0.004069010416666666,
+        "paired_95_percentile_interval_pp": [
+          -0.01976376488095238,
+          0.01220703125
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -1,
+        "percentage_points": -0.0005812872023809524,
+        "paired_95_percentile_interval_pp": [
+          -0.030226934523809524,
+          0.029078892299106932
+        ]
+      }
+    },
+    "adapter_vs_baseline": {
+      "parent_agreement": {
+        "matches_delta": 4013,
+        "percentage_points": 2.332705543154762,
+        "paired_95_percentile_interval_pp": [
+          2.187383742559524,
+          2.479189918154762
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1927,
+        "percentage_points": 1.1201404389880951,
+        "paired_95_percentile_interval_pp": [
+          1.0224841889880951,
+          1.219540550595238
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -18989,
+        "percentage_points": -11.038062686011903,
+        "paired_95_percentile_interval_pp": [
+          -11.235133579799108,
+          -10.84565662202381
+        ]
+      }
+    },
+    "adapter_vs_original": {
+      "parent_agreement": {
+        "matches_delta": 3885,
+        "percentage_points": 2.25830078125,
+        "paired_95_percentile_interval_pp": [
+          2.11181640625,
+          2.4018787202380953
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1820,
+        "percentage_points": 1.0579427083333335,
+        "paired_95_percentile_interval_pp": [
+          0.9596906389508929,
+          1.1573428199404763
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -23843,
+        "percentage_points": -13.859630766369047,
+        "paired_95_percentile_interval_pp": [
+          -14.060756138392858,
+          -13.663722446986606
+        ]
+      }
+    },
+    "adapter_vs_large_teacher": {
+      "parent_agreement": {
+        "matches_delta": 2885,
+        "percentage_points": 1.6770135788690477,
+        "paired_95_percentile_interval_pp": [
+          1.5537661597842263,
+          1.8014090401785716
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1590,
+        "percentage_points": 0.9242466517857142,
+        "paired_95_percentile_interval_pp": [
+          0.8376348586309524,
+          1.0108584449404763
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -10901,
+        "percentage_points": -6.336611793154762,
+        "paired_95_percentile_interval_pp": [
+          -6.496465773809524,
+          -6.181408110119048
+        ]
+      }
+    },
+    "aligned_adapter_vs_baseline": {
+      "parent_agreement": {
+        "matches_delta": 3964,
+        "percentage_points": 2.3042224702380953,
+        "paired_95_percentile_interval_pp": [
+          2.158319382440476,
+          2.4489629836309526
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1944,
+        "percentage_points": 1.1300223214285714,
+        "paired_95_percentile_interval_pp": [
+          1.0317847842261905,
+          1.2276785714285714
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -19285,
+        "percentage_points": -11.210123697916668,
+        "paired_95_percentile_interval_pp": [
+          -11.402544294084821,
+          -11.01713634672619
+        ]
+      }
+    },
+    "aligned_adapter_vs_original": {
+      "parent_agreement": {
+        "matches_delta": 3836,
+        "percentage_points": 2.229817708333333,
+        "paired_95_percentile_interval_pp": [
+          2.0839146205357144,
+          2.3728143601190474
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1837,
+        "percentage_points": 1.0678245907738095,
+        "paired_95_percentile_interval_pp": [
+          0.9690057663690476,
+          1.1666434151785714
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -24139,
+        "percentage_points": -14.031691778273808,
+        "paired_95_percentile_interval_pp": [
+          -14.228166852678573,
+          -13.835216703869047
+        ]
+      }
+    },
+    "aligned_adapter_vs_large_teacher": {
+      "parent_agreement": {
+        "matches_delta": 2836,
+        "percentage_points": 1.648530505952381,
+        "paired_95_percentile_interval_pp": [
+          1.5235537574404763,
+          1.7735072544642856
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1607,
+        "percentage_points": 0.9341285342261905,
+        "paired_95_percentile_interval_pp": [
+          0.8469354538690476,
+          1.0207403273809523
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -11197,
+        "percentage_points": -6.508672805059524,
+        "paired_95_percentile_interval_pp": [
+          -6.666782924107142,
+          -6.353469122023809
+        ]
+      }
+    },
+    "self_adapter_vs_baseline": {
+      "parent_agreement": {
+        "matches_delta": 28,
+        "percentage_points": 0.016276041666666664,
+        "paired_95_percentile_interval_pp": [
+          -0.025576636904761908,
+          0.058710007440476185
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 16,
+        "percentage_points": 0.009300595238095238,
+        "paired_95_percentile_interval_pp": [
+          -0.019197009858630938,
+          0.038946242559523815
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -553,
+        "percentage_points": -0.32145182291666663,
+        "paired_95_percentile_interval_pp": [
+          -0.3766886393229167,
+          -0.2662295386904762
+        ]
+      }
+    },
+    "self_adapter_vs_original": {
+      "parent_agreement": {
+        "matches_delta": -100,
+        "percentage_points": -0.05812872023809524,
+        "paired_95_percentile_interval_pp": [
+          -0.12148902529761905,
+          0.005231584821428571
+        ]
+      },
+      "accuracy": {
+        "matches_delta": -91,
+        "percentage_points": -0.052897135416666664,
+        "paired_95_percentile_interval_pp": [
+          -0.0988188244047619,
+          -0.008138020833333332
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -5407,
+        "percentage_points": -3.1430199032738098,
+        "paired_95_percentile_interval_pp": [
+          -3.2307942708333335,
+          -3.056393577938988
+        ]
+      }
+    },
+    "self_adapter_vs_large_teacher": {
+      "parent_agreement": {
+        "matches_delta": -1100,
+        "percentage_points": -0.6394159226190476,
+        "paired_95_percentile_interval_pp": [
+          -0.7393973214285714,
+          -0.5411783854166667
+        ]
+      },
+      "accuracy": {
+        "matches_delta": -321,
+        "percentage_points": -0.18659319196428573,
+        "paired_95_percentile_interval_pp": [
+          -0.2551850818452381,
+          -0.11858258928571427
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": 7535,
+        "percentage_points": 4.379999069940476,
+        "paired_95_percentile_interval_pp": [
+          4.243977864583334,
+          4.520670572916666
+        ]
+      }
+    },
+    "aligned_adapter_vs_adapter": {
+      "parent_agreement": {
+        "matches_delta": -49,
+        "percentage_points": -0.028483072916666668,
+        "paired_95_percentile_interval_pp": [
+          -0.07556733630952381,
+          0.019182477678571428
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 17,
+        "percentage_points": 0.00988188244047619,
+        "paired_95_percentile_interval_pp": [
+          -0.023832775297619048,
+          0.04359654017857143
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -296,
+        "percentage_points": -0.1720610119047619,
+        "paired_95_percentile_interval_pp": [
+          -0.2296084449404762,
+          -0.11335100446428573
+        ]
+      }
+    },
+    "adapter_vs_self_adapter": {
+      "parent_agreement": {
+        "matches_delta": 3985,
+        "percentage_points": 2.3164295014880953,
+        "paired_95_percentile_interval_pp": [
+          2.170526413690476,
+          2.461751302083333
+        ]
+      },
+      "accuracy": {
+        "matches_delta": 1911,
+        "percentage_points": 1.11083984375,
+        "paired_95_percentile_interval_pp": [
+          1.0131690615699405,
+          1.2102399553571428
+        ]
+      },
+      "small_agreement": {
+        "matches_delta": -18436,
+        "percentage_points": -10.716610863095239,
+        "paired_95_percentile_interval_pp": [
+          -10.914263044084821,
+          -10.523608979724703
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "mode": "rate",
+  "steps": 160,
+  "selected": 160,
+  "lr": 0.00015,
+  "reg": 0.05,
+  "training_positions": 40960,
+  "validation_positions": 1024,
+  "history": [
+    {
+      "step": 0,
+      "validation_kl": 0.6663206517696381
+    },
+    {
+      "step": 32,
+      "training_kl_last_batch": 0.5381283760070801,
+      "validation_kl": 0.6508067846298218,
+      "mean_projected_cosine": 0.8949205279350281,
+      "mean_attention_hellinger_squared": 0.10483883321285248
+    },
+    {
+      "step": 64,
+      "training_kl_last_batch": 0.541242241859436,
+      "validation_kl": 0.6436564922332764,
+      "mean_projected_cosine": 0.8530426621437073,
+      "mean_attention_hellinger_squared": 0.10859735310077667
+    },
+    {
+      "step": 96,
+      "training_kl_last_batch": 0.6222918033599854,
+      "validation_kl": 0.6413324624300003,
+      "mean_projected_cosine": 0.8489349484443665,
+      "mean_attention_hellinger_squared": 0.1328134685754776
+    },
+    {
+      "step": 128,
+      "training_kl_last_batch": 0.6253303289413452,
+      "validation_kl": 0.6402183473110199,
+      "mean_projected_cosine": 0.8493645191192627,
+      "mean_attention_hellinger_squared": 0.12234388291835785
+    },
+    {
+      "step": 160,
+      "training_kl_last_batch": 0.7341846227645874,
+      "validation_kl": 0.6397483199834824,
+      "mean_projected_cosine": 0.8536428213119507,
+      "mean_attention_hellinger_squared": 0.11785902827978134
+    }
+  ],
+  "depths": [
+    [
+      6,
+      7
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      18,
+      21
+    ],
+    [
+      24,
+      28
+    ]
+  ],
+  "projection_positions": 8192,
+  "auxiliary_weight": 0.3,
+  "source_sha256": "9fce8519e1c5b79593e81160cd00aff2959bc8fcf013e88e0b4ac1d2c5120089"
+}

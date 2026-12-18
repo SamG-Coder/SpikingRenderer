@@ -349,7 +349,7 @@ double evaluate(Net& net,const float* sorted,int rows,int iterations) {
 } // namespace
 
 void encodeModel(const Options& o,const float* sorted,int rows,half* points) {
-    std::ifstream f(o.dir+"/network.bin",std::ios::binary);
+    std::ifstream f(o.network.empty() ? o.dir+"/network.bin" : o.network,std::ios::binary);
     Net net(readHeader(f));
     restore(net,f);
     for(int i=0;i<rows;i+=batch) net.forward(sorted,rows,i,Split::Inference,points);
@@ -375,7 +375,7 @@ void train(const Options& o,const float* sorted,int rows,half* points) {
 }
 
 void decode(const Options& o,const half* points,int rows,float* sorted) {
-    std::ifstream f(o.dir+"/network.bin",std::ios::binary);
+    std::ifstream f(o.network.empty() ? o.dir+"/network.bin" : o.network,std::ios::binary);
     Net net(readHeader(f));
     restore(net,f);
     // Lane scores must remain in their pre-sort order.

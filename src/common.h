@@ -15,12 +15,12 @@ using u32 = uint32_t;
 
 struct Options {
     std::string command, input = "models/qwen2.5-0.5b-instruct.safetensors";
-    std::string dir = "out/learned", image, mode = "ordered", allocation, targets, donor;
+    std::string dir = "out/learned", image, mode = "ordered", allocation, targets, donor, network;
     int steps = 8000, ticks = 8, width = 1920, height = 1200, frames = 1;
     u32 seed = 42;
     float angle = 0, exposure = 1, zoom = 1;
     bool controls = false, tensorColors = false, distilled = false, compare = false;
-    bool exportCells = false, head = false, errorMap = false;
+    bool exportCells = false, head = false, errorMap = false, adapter = false;
     float quantum = 0.00036f;
 };
 struct Camera {
@@ -76,6 +76,7 @@ void encodeModel(const Options&, const float* sorted, int rows, half* points);
 void fitNeuron(const Options&,const Source&,Source* targets=nullptr);
 std::vector<u32> matchSigns(const uint16_t* current,const uint16_t* previous,u32 rows,u32 columns);
 void readNeuron(const Options&,Source&,u32 seed);
+void foldAdapter(const Options&,Source&);
 inline bool neuronMode(const std::string& name){
     return name=="neuron" || name=="pulse" || name=="direct" || name=="static" || name=="bits" || name=="local" || name=="rate" || name=="tuned";
 }

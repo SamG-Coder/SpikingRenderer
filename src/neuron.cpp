@@ -163,7 +163,7 @@ void learnPoints(const Options& o,const Source& src,Matrices& all) {
     Buffer<float> sorted(src.bf16.size());
     prepareNeurons(o,src,all,sorted.p);
     Buffer<half> cloud(size_t(n)*3);
-    if(o.donor.empty()) train(o,sorted.p,n,cloud.p);
+    if(o.donor.empty() && o.network.empty()) train(o,sorted.p,n,cloud.p);
     else encodeModel(o,sorted.p,n,cloud.p);
     auto p=cloud.read();
     std::ofstream f(o.dir+"/xyz.fp16",std::ios::binary);
@@ -594,6 +594,47 @@ void restore(Source& src,const Matrices& all,const std::vector<Book>& books,
 }
 #include "bitwise.inl"
 } // namespace
+
+// Apply the optional low-rank update after decoding and verifying all XOR
+// packets. No original weights, optimizer state or teacher are needed.
+void foldAdapter(const Options& o,Source& src) {
+    std::ifstream file(o.dir+"/adapter.bin",std::ios::binary);
+    Bytes body;
+    readBytes(file,body,16u<<20);
+    require(file.peek()==EOF,"Trailing adapter bytes");
+    std::istringstream f(std::string(body.begin(),body.end()),std::ios::binary);
+    require(get<u32>(f)==0x3141524c,"Bad adapter version"); // LRA1
+    u32 count=get<u32>(f);
+    require(count && count<=src.tensors.size(),"Invalid adapter count");
+    auto next=src.tensors.begin();
+    for(u32 i=0;i<count;++i) {
+        u32 offset=get<u32>(f),rank=get<u32>(f);
+        while(next!=src.tensors.end() && next->first<offset) ++next;
+        require(next!=src.tensors.end() && next->first==offset && next->columns &&
+                rank && rank<=16,"Invalid adapter matrix or rank");
+        u32 cols=next->columns,rows=next->count/cols;
+        ++next;
+        size_t length=size_t(rank)*(size_t(rows)+cols);
+        require(length<=body.size()/sizeof(Word),"Oversized adapter");
+        std::vector<float> factors(length);
+        for(auto& x:factors) {
+            x=value(get<Word>(f));
+            if(!std::isfinite(x)) throw std::runtime_error("Non-finite adapter");
+        }
+        // Factors are row-major [out,rank] followed by [rank,in].
+        const float* right=factors.data()+size_t(rows)*rank;
+        parallel(rows,[&](size_t r) {
+            auto row=src.bf16.data()+offset+r*cols;
+            for(u32 c=0;c<cols;++c) {
+                float delta=0;
+                for(u32 k=0;k<rank;++k) delta+=factors[r*rank+k]*right[k*cols+c];
+                row[c]=bf16(value(row[c])+delta);
+                if(!std::isfinite(value(row[c]))) throw std::runtime_error("Adapter overflow");
+            }
+        });
+    }
+    require(f.peek()==EOF,"Bad adapter length");
+}
 
 // The learned 128-rank representation has no dependence on the donor's
 // hidden width or number of layers. Only the shared network is transferred.

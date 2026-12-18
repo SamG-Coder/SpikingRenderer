@@ -4,6 +4,12 @@ SpikingRenderer is a C++ and CUDA experiment in compressing Qwen weights with sp
 
 [Quick start](#quick-start) · [Benchmark report](HIERARCHY.md) · [MIT license](LICENSE)
 
+## Training across Qwen sizes
+
+[Family experiment](FAMILY.md) · [Scores and paired intervals](docs/results/family/scores.json) · [Two-model archive checks](docs/results/family/pairs.json)
+
+A 299,960,223-byte 0.5B student trained on the 1.5B parent with low-rank updates agreed with that parent on 68.05% of the 172,032 test positions. It predicted 40.40% of actual next tokens correctly, up from 39.28% before training. Agreement with the original 0.5B model fell from 97.18% to 86.14%. Fewer replies finished within the token limit. A separate storage experiment shared one spiking network trained on rows from four Qwen sizes and saved 102,861 bytes across two complete quantized models.
+
 ## Transferring from Qwen2.5-1.5B-Instruct
 
 [Parent and standalone controls](TRANSFER.md) · [Measurements](docs/results/transfer/results.json) · [Combined archive manifest](docs/results/transfer/donor/rate-kl.verify.json)
