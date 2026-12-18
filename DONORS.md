@@ -6,6 +6,8 @@ We trained the same compressed Qwen2.5-0.5B-Instruct child with full 14B and 32B
 
 ![Comparison of standalone models, donors and child controls](docs/results/donors/comparison.svg)
 
+The [renderer follow-up](DEBUG.md) traces the changes to individual channels, checks how many answers were gained and lost, and reruns the wide child at half the correction learning rate.
+
 ## What the child learned
 
 Each column uses the same reference for every row. The standalone 14B and 32B donors scored 50.240% and 51.661% next-token accuracy respectively. The original 0.5B reached 39.342%. Here are the generated corrections at the original budget, alongside their starting point.

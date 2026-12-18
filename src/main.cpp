@@ -258,8 +258,8 @@ static Options parse(int argc, char** argv) {
     if(o.command=="rate") o.dir="out/rate";
     if (o.command=="adaptive") o.dir="out/adaptive";
     if (o.command=="pair") o.dir="out/dual";
-    require(o.command=="recover" || fitting || o.command=="render" || o.command=="view" || o.command=="test",
-            "Use train, pair, adaptive, neuron, hierarchy, rate, recover, render, view or test");
+    require(o.command=="recover" || o.command=="trace" || fitting || o.command=="render" || o.command=="view" || o.command=="test",
+            "Use train, pair, adaptive, neuron, hierarchy, rate, recover, trace, render, view or test");
     if (o.command=="view") {
         o.width=1280; o.height=800; o.zoom=0.84f; o.frames=0;
     }
@@ -280,14 +280,14 @@ static Options parse(int argc, char** argv) {
             require(n>=lo && n<=hi && std::floor(n)==n, "Invalid integer for " + key);
             return u32(n);
         };
-        if (key=="--model" && fitting) o.input=v;
+        if (key=="--model" && (fitting || o.command=="trace")) o.input=v;
         else if(key=="--quantum" && (o.command=="neuron" || o.command=="hierarchy" || o.command=="rate")) o.quantum=float(number());
         else if(key=="--donor" && o.command=="rate") o.donor=v;
-        else if(key=="--network" && (o.command=="rate" || o.command=="recover")) {
+        else if(key=="--network" && (o.command=="rate" || o.command=="recover" || o.command=="trace")) {
             require(!v.empty(),"Expected a frozen network path");
             o.network=v;
         }
-        else if(key=="--targets" && (o.command=="hierarchy" || o.command=="rate")) o.targets=v;
+        else if(key=="--targets" && (o.command=="trace" || o.command=="hierarchy" || o.command=="rate")) o.targets=v;
         else if (key=="--dir") o.dir=v;
         else if (key=="--controls" && fitting) o.controls=integer(0,1)!=0;
         else if (key=="--distilled" && o.command=="recover") o.distilled=integer(0,1)!=0;
@@ -297,12 +297,16 @@ static Options parse(int argc, char** argv) {
         else if (key=="--export-cells" && o.command=="recover") o.exportCells=integer(0,1)!=0;
         else if (key=="--head" && o.command=="recover") o.head=integer(0,1)!=0;
         else if ((o.command=="view" || o.command=="render") &&
-                 (key=="--debug" || key=="--block" || key=="--projection" || key=="--axis" || key=="--atlas")) {
+                 (key=="--debug" || key=="--block" || key=="--projection" || key=="--axis" || key=="--atlas" || key=="--time")) {
             debugOptions=true;
             if (key=="--debug") {
-                require(v=="movement" || v=="impact" || v=="conflict" || v=="step","Expected movement, impact, conflict or step");
+                require(v=="movement" || v=="impact" || v=="conflict" || v=="step" || v=="flow","Expected movement, impact, conflict, step or flow");
                 pass=v;
-                o.pass=v=="movement" ? 1 : v=="impact" ? 2 : v=="conflict" ? 3 : 4;
+                o.pass=v=="movement" ? 1 : v=="impact" ? 2 : v=="conflict" ? 3 : v=="step" ? 4 : 5;
+            } else if (key=="--time") {
+                double t=number();
+                require(t>=0 && t<=1,"Expected --time between 0 and 1");
+                o.time=float(t);
             } else if (key=="--block") o.block=integer(0,23);
             else if (key=="--atlas") o.atlas=integer(0,1)!=0;
             else if (key=="--axis") {
@@ -323,7 +327,7 @@ static Options parse(int argc, char** argv) {
         else if (key=="--out" && o.command!="recover") o.image=v;
         else if (key=="--steps" && fitting) o.steps=integer(1,1000000);
         else if (key=="--ticks" && fitting) o.ticks=integer(2,maxTicks);
-        else if (key=="--seed" && fitting) o.seed=integer(0,UINT32_MAX);
+        else if (key=="--seed" && (fitting || o.command=="trace")) o.seed=integer(0,UINT32_MAX);
         else if (key=="--width") o.width=integer(128,8192);
         else if (key=="--height") o.height=integer(128,8192);
         else if (key=="--frames") o.frames=integer(1,3600);
@@ -336,8 +340,10 @@ static Options parse(int argc, char** argv) {
     require(o.exposure>0 && o.exposure<=100 && std::abs(o.angle)<=36000, "Bad exposure or angle");
     require(o.zoom>=0.1f && o.zoom<=8.f, "Use a zoom between 0.1 and 8");
     require(!o.dir.empty(),"Empty bundle directory");
-    require(o.network.empty() || (o.donor.empty() && (o.command=="rate" || o.mode=="rate")),
-            "--network requires rate or recover --mode rate and cannot be used with --donor");
+    if (o.command=="trace")
+        require(!o.targets.empty() && !o.network.empty(),"Trace requires --targets and --network");
+    require(o.command=="trace" || o.network.empty() || (o.donor.empty() && (o.command=="rate" || o.mode=="rate")),
+            "--network requires trace, rate or recover --mode rate and cannot be used with --donor");
     if (debugOptions) {
         require(o.pass && !o.compare && o.allocation.empty() && !o.tensorColors,
                 "Debug views require --debug and their own color and comparison modes");
@@ -378,6 +384,7 @@ int entry(int argc, char** argv) {
                      "Rate only: --network path/to/network.bin (use an external frozen network during encoding or recovery)\n"
                      "             --spike-features 1 (training only, export frozen spike routing)\n"
                      "             --distilled 1 --adapter 1 (fold stored or spike-generated updates during recovery)\n"
+                     "SpikingRenderer trace --model narrow.safetensors --targets wide.safetensors --network network.bin --dir capture\n"
                      "SpikingRenderer hierarchy [--dir out/hierarchy] [--controls 1] [--targets file.safetensors]\n"
                      "SpikingRenderer recover --dir out/hierarchy --mode bits|local|direct [--distilled 1]\n"
                      "SpikingRenderer recover --dir out/neuron --mode neuron|pulse|direct|static [--distilled 1]\n"
@@ -391,9 +398,9 @@ int entry(int argc, char** argv) {
                      "         --allocation spatial8 (compare learned positions with adaptive coding rates)\n"
                      "         --error-map 1 (recover --mode bits or rate) then --allocation bits or rate (render or view)\n"
                      "         --allocation pulse (compare learned positions with prediction hits)\n"
-                     "         --debug movement|impact|conflict|step [--atlas 1] [--block 0..23]\n"
+                     "         --debug movement|impact|conflict|step|flow [--time 0..1] [--atlas 1] [--block 0..23]\n"
                      "         [--axis row|column] [--projection down|output|value] (render or view from channels.bin)\n"
-                     "         --angle 0 (degrees) --zoom 1 --frames 1 (use >1 for a full orbit)\n";
+                     "         --angle 0 (degrees) --zoom 1 --frames 1 (use >1 for an orbit or a flow sweep)\n";
         return 0;
     }
     cudaDeviceProp device{};
@@ -409,7 +416,14 @@ int entry(int argc, char** argv) {
     auto start = std::chrono::steady_clock::now();
     if (o.command=="train" || o.command=="pair" || o.command=="adaptive" || o.command=="neuron" || o.command=="hierarchy" || o.command=="rate") fitModel(o);
     else if (o.command=="recover") recover(o);
-    else present(o);
+    else if (o.command=="trace") {
+        std::string header,other;
+        auto a=readSource(o.input,header);
+        auto b=readSource(o.targets,other);
+        require(header==other,"Trace requires identical tensor layouts");
+        fs::create_directories(o.dir);
+        traceChannels(o,a,b);
+    } else present(o);
     std::cout << "Total: " << std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count() << " s\n";
     return 0;
 }

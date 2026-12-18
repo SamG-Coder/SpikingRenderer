@@ -128,6 +128,10 @@ with tempfile.TemporaryDirectory() as temp:
     offset,n,signature=struct.unpack_from('<III',features)
     assert offset==0 and n==(2048+128)*16
     (shared/'spikes.bin').unlink()
+    # Identical endpoints must remain stationary at every measured fraction.
+    run('trace','--dir',shared,'--network',frozen,'--model',shared/'rate.safetensors',
+        '--targets',shared/'rate.safetensors','--seed','73')
+    assert (shared/'trace.fp16').read_bytes()==positions*9
     keys=struct.unpack_from(f'<{n}I',features,12)
     def spike_packet(check):
         body=struct.pack('<4sIIII',b'LRS1',1,0,1,check)
@@ -399,6 +403,21 @@ with tempfile.TemporaryDirectory() as temp:
     frame.write_bytes(valid)
     run(*args,'--debug','conflict','--atlas','1')
     run(*args,'--debug','step')
+    run(*args,'--debug','flow',fail=True)
+    checksum=2166136261
+    for x in valid[20:]:
+        checksum=((checksum^x)*16777619)&0xffffffff
+    motion=struct.pack('<4sIII',b'SRF1',4,32,checksum)+bytes(9*12)
+    motion+=b''.join(struct.pack('<5e',.001*i,0.,0.,.3,.8) for i in range(9) for _ in records)
+    (root/'flow.bin').write_bytes(motion)
+    run(*args,'--debug','flow','--frames','3')
+    assert (root/'flow_0000.png').read_bytes()!=(root/'flow_0002.png').read_bytes()
+    (root/'flow.bin').write_bytes(motion[:-1])
+    run(*args,'--debug','movement')
+    run(*args,'--debug','flow',fail=True)
+    (root/'flow.bin').write_bytes(motion[:12]+bytes(4)+motion[16:])
+    run(*args,'--debug','flow',fail=True)
+    (root/'flow.bin').unlink()
     pngs={(root/(s+'.png')).read_bytes() for s in ('impact-atlas','movement','conflict-atlas','step')}
     assert len(pngs)==4 and all(b.startswith(b'\x89PNG') and struct.unpack_from('>II',b,16)==(961,600) for b in pngs)
     for bad in (b'X'+valid[1:], valid[:-4], valid+b'x', valid[:8]+struct.pack('<I',13)+valid[12:],

@@ -7,6 +7,8 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
+from flow_replay import paths, transitions
+from render_flow import cancellation
 from render_probe import address_load, identify, mix, per_channel, relative, summary
 from render_report import check_training, compare
 
@@ -50,6 +52,24 @@ class RenderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             summary((ids, np.full_like(prev, np.nan, dtype='f'), prev), ref)
 
+    def test_local_cancellation(self):
+        velocity = np.array([[1., 0, 0], [-1., 0, 0], [0, 0, 0]])
+        local, total = cancellation(velocity, np.array([0, 0, 1]))
+        np.testing.assert_array_equal(local, [1., 1., 0.])
+        self.assertEqual(total, 1.)
+        self.assertEqual(cancellation(velocity, np.arange(3))[1], 0.)
+        self.assertEqual(cancellation(velocity*0, np.arange(3))[1], 0.)
+
+    def test_path_crossings(self):
+        picks = np.array([[0, 1, 1, 1], [1, 0, 1, 0], [0, 1, 1, 0]])
+        ref = np.ones(4, dtype=int)
+        report = paths(picks, ref)
+        self.assertEqual(report['stable_token'], 1)
+        self.assertEqual(report['return_to_token'], 2)
+        self.assertEqual(report['briefly_lost'], 1)
+        self.assertEqual(report['briefly_matched'], 1)
+        self.assertEqual(transitions(picks[0], picks[1], ref), dict(changed=3, gained=1, lost=2))
+
     def test_controls_match(self):
         fields = ('base_sha256 targets_sha256 train_sha256 size steps selected reg selection seed '
                   'ranks lr top_weight text_share adapter_bytes').split()
@@ -57,6 +77,10 @@ class RenderTests(unittest.TestCase):
         wide = dict(log, method='wide', adapter_lr=.001)
         reduced = dict(log, method='half_lr', adapter_lr=.0005)
         check_training(wide, reduced)
+        legacy = {k: v for k,v in wide.items() if k != 'text_share'}
+        check_training(legacy, dict(reduced, text_share=0.))
+        with self.assertRaises(ValueError):
+            check_training(legacy, reduced)
         for k in ('seed', 'lr', 'ranks', 'steps', 'adapter_lr'):
             with self.assertRaises(ValueError):
                 check_training(wide, dict(reduced, **{k: 3}))

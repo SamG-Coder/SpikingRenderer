@@ -18,6 +18,9 @@ def check_training(original, reduced):
     if (original['method'] != 'wide' or reduced['method'] != 'half_lr' or
             original['adapter_lr'] != 2*reduced['adapter_lr']):
         raise ValueError('Expected a halved readout learning rate')
+    # Original wide logs predate the blend arm. Apply the same default
+    # as donor_report.py for those donor-only training records.
+    original = {'text_share': float(original['size'] == 'text'), **original}
     for k in ('base_sha256', 'targets_sha256', 'train_sha256', 'size', 'steps', 'selected', 'reg',
               'selection', 'seed', 'ranks', 'lr', 'top_weight', 'text_share', 'adapter_bytes'):
         if original[k] != reduced[k]:
@@ -128,7 +131,7 @@ def chart(reports, path):
             left, right = b['donor_broken'], b['donor_fixed']
             c.text(x, y, gap, 17, INK, 700 if j == 5 else 400)
             c.text(x+478, y, f'{right-left:+,}', 18, TEAL if right > left else ORANGE, 700, 'end')
-            a, d = left/26, right/26
+            a, d = left/32, right/32
             c.rect(x+217-a, y-13, a, 12, ORANGE)
             c.rect(x+219, y-13, d, 12, TEAL)
             c.text(x+209-a, y, f'{left:,}', 16, INK, 400, 'end')

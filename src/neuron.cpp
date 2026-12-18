@@ -600,7 +600,8 @@ void restore(Source& src,const Matrices& all,const std::vector<Book>& books,
 namespace {
 // Recreate the channel features from the decoded base, including its
 // quantization error. Sample both axes so that neither factor is transmitted.
-std::vector<u32> channelKeys(const Options& o,const Source& src,const Tensor& t,std::vector<half>* positions=nullptr) {
+std::vector<u32> channelKeys(const Options& o,const Source& src,const Tensor& t,std::vector<half>* positions=nullptr,
+                             const Source* target=nullptr,float alpha=0) {
     const u32 cols=t.columns,rows=t.count/cols;
     require(rows>=128 && rows<=16384 && cols>=128 && cols<=16384 &&
             rows%32==0 && cols%32==0,"Invalid spike feature shape");
@@ -610,10 +611,20 @@ std::vector<u32> channelKeys(const Options& o,const Source& src,const Tensor& t,
     samples.tensors.push_back({"channels",0,n,false,chunk});
     samples.bf16.resize(n);
     auto matrix=src.bf16.data()+t.first;
+    // Sampling commutes with interpolation. Avoid building nine full
+    // checkpoints while keeping the same channel identity at every step.
+    auto at=[&](u32 index) {
+        Word a=matrix[index];
+        if(!target || alpha==0) return a;
+        Word b=target->bf16[t.first+index];
+        if(alpha==1) return b;
+        float x=value(a),y=value(b);
+        return bf16(alpha<.5f ? x+alpha*(y-x) : y-(1.f-alpha)*(y-x));
+    };
     for(u32 i=0;i<rows;++i) for(u32 j=0;j<chunk;++j)
-        samples.bf16[i*chunk+j]=matrix[i*cols+c[j]];
+        samples.bf16[i*chunk+j]=at(i*cols+c[j]);
     for(u32 i=0;i<cols;++i) for(u32 j=0;j<chunk;++j)
-        samples.bf16[(rows+i)*chunk+j]=matrix[r[j]*cols+i];
+        samples.bf16[(rows+i)*chunk+j]=at(r[j]*cols+i);
     return spikeKeys(o,samples,positions);
 }
 
@@ -632,14 +643,35 @@ void readout(const u32* keys,const float* synapses,float* factor,u32 channels,u3
 }
 } // namespace
 
+static bool adapted(const Tensor& t) {
+    return t.columns && (t.name.find(".mlp.down_proj.weight")!=std::string::npos ||
+           t.name.find(".self_attn.o_proj.weight")!=std::string::npos ||
+           t.name.find(".self_attn.v_proj.weight")!=std::string::npos);
+}
+
+void traceChannels(const Options& o,const Source& a,const Source& b) {
+    std::ofstream out(o.dir+"/trace.fp16",std::ios::binary);
+    for (int i=0;i<=8;++i) {
+        size_t n=0;
+        for (auto& t:a.tensors) if (adapted(t)) {
+            std::vector<half> points;
+            channelKeys(o,a,t,&points,&b,i/8.f);
+            out.write(reinterpret_cast<const char*>(points.data()),points.size()*sizeof(half));
+            n+=points.size()/3;
+        }
+        require(out && n,"Cannot write channel trace");
+        std::cout<<"Sample "<<i<<"/8 | "<<n<<" channels"<<std::endl;
+    }
+    out.close();
+    require(bool(out),"Cannot finish channel trace");
+}
+
 void exportSpikes(const Options& o,const Source& src) {
     std::ofstream f(o.dir+"/spikes.bin",std::ios::binary);
     // The readout samples the two channel axes independently of the rate cloud.
     // Store positions in the same record order as the keys, rows before columns.
     std::ofstream cloud(o.dir+"/channels.fp16",std::ios::binary);
-    for(auto& t:src.tensors) if(t.columns && (t.name.find(".mlp.down_proj.weight")!=std::string::npos ||
-            t.name.find(".self_attn.o_proj.weight")!=std::string::npos ||
-            t.name.find(".self_attn.v_proj.weight")!=std::string::npos)) {
+    for(auto& t:src.tensors) if(adapted(t)) {
         std::vector<half> positions;
         auto codes=channelKeys(o,src,t,&positions);
         cloud.write(reinterpret_cast<const char*>(positions.data()),positions.size()*sizeof(half));

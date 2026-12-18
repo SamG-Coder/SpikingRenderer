@@ -23,12 +23,15 @@ struct Options {
     bool exportCells = false, head = false, errorMap = false, adapter = false, features = false;
     int pass=0, block=-1, projection=-1, axis=0;
     bool atlas=false;
+    float time=.5f;
     float quantum = 0.00036f;
 };
 struct Camera {
     float yaw, pitch, zoom, phase;
     int pass=0, block=-1;
-    bool atlas=false, step=false;
+    bool atlas=false, step=false, flow=false;
+    float time=.5f;
+    u32 matches=0, gains=0, losses=0;
 };
 using Frame = std::function<std::vector<unsigned char>(Camera)>;
 void view(const Options&, Camera, const Frame&);
@@ -83,6 +86,7 @@ void readParent(const Options&,Source&);
 void readNeuron(const Options&,Source&,u32 seed);
 void foldAdapter(const Options&,Source&);
 void exportSpikes(const Options&,const Source&);
+void traceChannels(const Options&, const Source&, const Source&);
 std::vector<u32> spikeKeys(const Options&,const Source&,std::vector<half>* coordinates=nullptr);
 inline bool neuronMode(const std::string& name){
     return name=="neuron" || name=="pulse" || name=="direct" || name=="static" || name=="bits" || name=="local" || name=="rate" || name=="tuned";
@@ -111,7 +115,7 @@ std::vector<uint8_t> categories(const std::string& dir, int rows);
 void testData();
 void testNetwork();
 void drawDebug(const Options&);
-void labelDebug(const Options&, Camera, int donor, bool agreement, std::vector<unsigned char>&);
+void labelDebug(const Options&, Camera, int donor, bool agreement, const u32 scores[][3], std::vector<unsigned char>&);
 void draw(const Options&, const half* points, int chunks,const half* orderPoints=nullptr);
 void writePng(const std::string&, int width, int height, const unsigned char*);
 } // namespace sr

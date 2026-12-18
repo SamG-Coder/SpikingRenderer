@@ -4,13 +4,25 @@ SpikingRenderer is a C++ and CUDA experiment in compressing Qwen weights with sp
 
 [Quick start](#quick-start) · [Benchmark report](HIERARCHY.md) · [MIT license](LICENSE)
 
+## Debugging donor transfer in the renderer
+
+[Walkthrough and controls](DEBUG.md) · [Open the viewer](ViewDebug.cmd) · [Where predictions change](docs/results/debug/margins.svg)
+
+After building on Windows, launch `ViewDebug.cmd` to inspect the captured Qwen2.5-32B to 0.5B run. The two bundled captures work without the model weights. Press **Space** to pause the flow and **[** or **]** to step through nine measured model states. Press **1–4** to compare update size, recovered and lost choices, conflicting influences, and learning rate. Press **5** to return to the flow. Press **A** for the block atlas. Use `ViewDebug.cmd --dir docs/results/debug/14` to switch donors.
+
+[32B flow video](docs/results/debug/32/flow.mp4) · [14B flow video](docs/results/debug/14/flow.mp4) · [How to read the flow](DEBUG.md#follow-the-flow)
+
+![Channel speed, local motion cancellation and measured agreement during a weight sweep](docs/results/debug/32/flow.png)
+
+Widening the correction roughly doubled median output-row movement. The 32B-trained child gained 3,796 donor matches and lost 3,864. On 67,398 of 172,032 positions neither version chose the donor’s token. The [replays and retraining study](DEBUG.md) separate the effects of channel selection, correction strength and learning rate.
+
 ## Teaching a 0.5B child with 14B and 32B donors
 
 [Donor study and reproduction](DONORS.md) · [Comparison chart](docs/results/donors/comparison.svg) · [All child blocks](docs/results/donors/blocks.svg) · [Results and paired intervals](docs/results/donors/scores.json)
 
 The full Qwen2.5-14B-Instruct and 32B-Instruct donors ran one transformer block at a time on a 16 GB GPU. Training the same 0.5B spiking child with 32B raised agreement with that donor from **54.91% to 58.62%**. The 14B-trained child matched 60.27% of its own donor's choices. Pairing each child with its own donor added 1,815 matches on the prefixes where the donors disagreed. Neither child reached 98%.
 
-On 172,032 WikiText-2 test decisions, next-token accuracy reached 41.40% with 14B, 41.92% with 32B, 43.13% with equal parts 32B and text, and **43.54% with text alone**. These children each occupy 299,991,128 bytes as ZIPs. Expanding generated corrections to 345,407,576 bytes did not improve accuracy or agreement with either donor.
+On 172,032 WikiText-2 test decisions, next-token accuracy reached 41.40% with 14B, 41.92% with 32B, 43.13% with equal parts 32B and text, and **43.54% with text alone**. These children each occupy 299,991,128 bytes as ZIPs. At the original learning rate, expanding generated corrections to 345,407,576 bytes did not improve accuracy or agreement with either donor.
 
 ## Compressing the 1.5B parent directly
 
@@ -82,7 +94,7 @@ python tools/hierarchy_experiment.py --dir out/hierarchy
 .\ViewHierarchy.cmd
 ```
 
-The [recorded results](docs/results/) include images, measurements and archive hashes. Model weights, datasets and builds stay local. Viewer launchers and recovery commands use the corresponding experiment's generated files under `out/`. [Recovery instructions](HIERARCHY.md#restore-the-archive) explain how to verify a generated archive.
+The [recorded results](docs/results/) include images, measurements and archive hashes. Model weights, datasets and builds stay local. The debug launcher uses the bundled row captures. Other viewer launchers and recovery commands use the corresponding experiment's generated files under `out/`. [Recovery instructions](HIERARCHY.md#restore-the-archive) explain how to verify a generated archive.
 
 ## License
 

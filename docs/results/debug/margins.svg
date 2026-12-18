@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="577" viewBox="0 0 1080 577" role="img"><title>Where a wider correction changes the answer</title>
+<rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif">
+<text x="35" y="48" font-size="30" fill="#102c45" font-weight="700" text-anchor="start">Where a wider correction changes the answer</text>
+<text x="35" y="83" font-size="17" fill="#455f73" font-weight="400" text-anchor="start">Matches with the donor gained and lost across 172,032 test positions, grouped by the narrow child’s logit gap.</text>
+<text x="35" y="137" font-size="23" fill="#102c45" font-weight="700" text-anchor="start">14B donor</text>
+<text x="35" y="178" font-size="16" fill="#455f73" font-weight="700" text-anchor="start">Gap</text>
+<text x="217" y="178" font-size="16" fill="#ab4814" font-weight="700" text-anchor="end">Lost</text>
+<text x="280" y="178" font-size="16" fill="#006c5f" font-weight="700" text-anchor="start">Gained</text>
+<text x="513" y="178" font-size="16" fill="#102c45" font-weight="700" text-anchor="end">Net</text>
+<rect x="35" y="190" width="480" height="1" fill="#dae4ea"/>
+<text x="35" y="224" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">&lt; 0.25</text>
+<text x="513" y="224" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">+94</text>
+<rect x="168.84375" y="211" width="83.15625" height="12" fill="#ab4814"/>
+<rect x="254" y="211" width="86.09375" height="12" fill="#006c5f"/>
+<text x="160.84375" y="224" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">2,661</text>
+<text x="348.09375" y="224" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">2,755</text>
+<text x="35" y="276" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">0.25–0.5</text>
+<text x="513" y="276" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-94</text>
+<rect x="227.59375" y="263" width="24.40625" height="12" fill="#ab4814"/>
+<rect x="254" y="263" width="21.46875" height="12" fill="#006c5f"/>
+<text x="219.59375" y="276" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">781</text>
+<text x="283.46875" y="276" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">687</text>
+<text x="35" y="328" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">0.5–1</text>
+<text x="513" y="328" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-164</text>
+<rect x="238.8125" y="315" width="13.1875" height="12" fill="#ab4814"/>
+<rect x="254" y="315" width="8.0625" height="12" fill="#006c5f"/>
+<text x="230.8125" y="328" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">422</text>
+<text x="270.0625" y="328" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">258</text>
+<text x="35" y="380" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">1–2</text>
+<text x="513" y="380" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-84</text>
+<rect x="247.9375" y="367" width="4.0625" height="12" fill="#ab4814"/>
+<rect x="254" y="367" width="1.4375" height="12" fill="#006c5f"/>
+<text x="239.9375" y="380" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">130</text>
+<text x="263.4375" y="380" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">46</text>
+<text x="35" y="432" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">2+</text>
+<text x="513" y="432" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-20</text>
+<rect x="251.25" y="419" width="0.75" height="12" fill="#ab4814"/>
+<rect x="254" y="419" width="0.125" height="12" fill="#006c5f"/>
+<text x="243.25" y="432" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">24</text>
+<text x="262.125" y="432" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">4</text>
+<text x="35" y="484" font-size="17" fill="#102c45" font-weight="700" text-anchor="start">All</text>
+<text x="513" y="484" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-268</text>
+<rect x="126.4375" y="471" width="125.5625" height="12" fill="#ab4814"/>
+<rect x="254" y="471" width="117.1875" height="12" fill="#006c5f"/>
+<text x="118.4375" y="484" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">4,018</text>
+<text x="379.1875" y="484" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">3,750</text>
+<rect x="252" y="191" width="2" height="315" fill="#dae4ea"/>
+<rect x="35" y="448" width="480" height="1" fill="#dae4ea"/>
+<text x="560" y="137" font-size="23" fill="#102c45" font-weight="700" text-anchor="start">32B donor</text>
+<text x="560" y="178" font-size="16" fill="#455f73" font-weight="700" text-anchor="start">Gap</text>
+<text x="742" y="178" font-size="16" fill="#ab4814" font-weight="700" text-anchor="end">Lost</text>
+<text x="805" y="178" font-size="16" fill="#006c5f" font-weight="700" text-anchor="start">Gained</text>
+<text x="1038" y="178" font-size="16" fill="#102c45" font-weight="700" text-anchor="end">Net</text>
+<rect x="560" y="190" width="480" height="1" fill="#dae4ea"/>
+<text x="560" y="224" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">&lt; 0.25</text>
+<text x="1038" y="224" font-size="18" fill="#006c5f" font-weight="700" text-anchor="end">+223</text>
+<rect x="697.71875" y="211" width="79.28125" height="12" fill="#ab4814"/>
+<rect x="779" y="211" width="86.25" height="12" fill="#006c5f"/>
+<text x="689.71875" y="224" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">2,537</text>
+<text x="873.25" y="224" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">2,760</text>
+<text x="560" y="276" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">0.25–0.5</text>
+<text x="1038" y="276" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-102</text>
+<rect x="752.46875" y="263" width="24.53125" height="12" fill="#ab4814"/>
+<rect x="779" y="263" width="21.34375" height="12" fill="#006c5f"/>
+<text x="744.46875" y="276" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">785</text>
+<text x="808.34375" y="276" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">683</text>
+<text x="560" y="328" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">0.5–1</text>
+<text x="1038" y="328" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-122</text>
+<rect x="764.46875" y="315" width="12.53125" height="12" fill="#ab4814"/>
+<rect x="779" y="315" width="8.71875" height="12" fill="#006c5f"/>
+<text x="756.46875" y="328" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">401</text>
+<text x="795.71875" y="328" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">279</text>
+<text x="560" y="380" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">1–2</text>
+<text x="1038" y="380" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-37</text>
+<rect x="773.6875" y="367" width="3.3125" height="12" fill="#ab4814"/>
+<rect x="779" y="367" width="2.15625" height="12" fill="#006c5f"/>
+<text x="765.6875" y="380" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">106</text>
+<text x="789.15625" y="380" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">69</text>
+<text x="560" y="432" font-size="17" fill="#102c45" font-weight="400" text-anchor="start">2+</text>
+<text x="1038" y="432" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-30</text>
+<rect x="775.90625" y="419" width="1.09375" height="12" fill="#ab4814"/>
+<rect x="779" y="419" width="0.15625" height="12" fill="#006c5f"/>
+<text x="767.90625" y="432" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">35</text>
+<text x="787.15625" y="432" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">5</text>
+<text x="560" y="484" font-size="17" fill="#102c45" font-weight="700" text-anchor="start">All</text>
+<text x="1038" y="484" font-size="18" fill="#ab4814" font-weight="700" text-anchor="end">-68</text>
+<rect x="656.25" y="471" width="120.75" height="12" fill="#ab4814"/>
+<rect x="779" y="471" width="118.625" height="12" fill="#006c5f"/>
+<text x="648.25" y="484" font-size="16" fill="#102c45" font-weight="400" text-anchor="end">3,864</text>
+<text x="905.625" y="484" font-size="16" fill="#102c45" font-weight="400" text-anchor="start">3,796</text>
+<rect x="777" y="191" width="2" height="315" fill="#dae4ea"/>
+<rect x="560" y="448" width="480" height="1" fill="#dae4ea"/>
+<text x="35" y="548" font-size="17" fill="#455f73" font-weight="400" text-anchor="start">The gap is the difference between the two highest logits. A smaller gap means a closer decision.</text>
+</g></svg>

@@ -33,6 +33,12 @@ LRESULT CALLBACK onEvent(HWND window, UINT msg, WPARAM key, LPARAM arg) {
         if (key==VK_SPACE && !(arg&(1<<30))) s.paused=!s.paused;
         if (s.camera.pass) {
             if (key>='1' && key<=(s.camera.step ? '4' : '3')) s.camera.pass=int(key-'0');
+            if (s.camera.flow && key=='5') s.camera.pass=5;
+            if (s.camera.pass==5 && (key==VK_OEM_4 || key==VK_OEM_6)) {
+                s.paused=true;
+                float delta=key==VK_OEM_4 ? -1.f : 1.f;
+                s.camera.time=std::clamp((std::round(8*s.camera.time)+delta)/8,0.f,1.f);
+            }
             if (key=='A' && !(arg&(1<<30))) s.camera.atlas=!s.camera.atlas;
             if (key==VK_RIGHT) s.camera.block=(s.camera.block+2)%25-1;
             if (key==VK_LEFT) s.camera.block=(s.camera.block+25)%25-1;
@@ -78,6 +84,7 @@ void view(const Options& o, Camera initial, const Frame& render) {
     int w=std::min(o.width,GetSystemMetrics(SM_CXSCREEN)*4/5);
     int h=std::min(o.height,GetSystemMetrics(SM_CYSCREEN)*4/5);
     HWND window=CreateWindowW(wc.lpszClassName,
+        initial.flow ? L"SpikingRenderer   |   1 Movement   2 Impact   3 Conflict   4 Step   5 Flow   |   [ ] Scrub   A Atlas   Space Pause   R Reset" :
         initial.step ? L"SpikingRenderer    |    1 Movement    2 Impact    3 Conflict    4 Step    |    A Atlas    |    Left / Right Block    |    Space Pause    R Reset" :
         o.pass ? L"SpikingRenderer    |    1 Movement    2 Impact    3 Conflict    |    A Atlas    |    Left / Right Block    |    Space Pause    R Reset" :
         (o.allocation=="bits" || o.allocation=="rate") ? L"SpikingRenderer   |   Left   Neuron chunks       Right   Bit errors per weight   |   Blue 1 or fewer   Gold 3.75 or more" :
@@ -110,7 +117,10 @@ void view(const Options& o, Camera initial, const Frame& render) {
         auto now=Clock::now();
         float dt=std::min(0.05f,std::chrono::duration<float>(now-previous).count());
         previous=now;
-        if (!s.paused && !s.dragging && !s.camera.atlas) {
+        if (!s.paused && !s.dragging && s.camera.pass==5) {
+            s.camera.time+=dt*.105f;
+            if (s.camera.time>1.f) s.camera.time-=1.f;
+        } else if (!s.paused && !s.dragging && !s.camera.atlas) {
             s.camera.yaw+=dt*0.22f;
             s.camera.phase+=dt*1.48f;
         }
@@ -142,7 +152,7 @@ void view(const Options&, Camera, const Frame&) {
 #endif
 // Render the labels into a mask, then blend it into the CUDA RGB
 // buffer. The PNG and the interactive viewer use exactly the same overlay.
-void labelDebug(const Options& o,Camera c,int donor,bool agreement,std::vector<unsigned char>& rgb) {
+void labelDebug(const Options& o,Camera c,int donor,bool agreement,const u32 scores[][3],std::vector<unsigned char>& rgb) {
 #ifdef _WIN32
     int w=o.width,h=o.height,panel=(w+1)/2;
     BITMAPINFO fmt{};
@@ -174,7 +184,7 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,std::vector<u
         SelectObject(dc,previous);
     };
     const COLORREF white=RGB(238,245,251),muted=RGB(160,185,209),accent=RGB(100,211,222);
-    std::string mode=c.pass==1 ? "CORRECTION" : c.pass==2 ? "IMPACT" : c.pass==3 ? "CONFLICT" : "STEP SIZE";
+    std::string mode=c.pass==1 ? "CORRECTION" : c.pass==2 ? "IMPACT" : c.pass==3 ? "CONFLICT" : c.pass==4 ? "STEP SIZE" : "FLOW";
     std::string axis=o.axis ? "INPUT COLUMNS" : "OUTPUT ROWS";
     std::string block=c.block>=0 ? "BLOCK "+std::to_string(c.block) : "ALL BLOCKS";
     std::string target=agreement ? "DONOR" : "TEXT";
@@ -186,6 +196,7 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,std::vector<u
         if (c.pass==2) title=i ? "Influence on lost choices" : "Influence on recovered choices";
         if (c.pass==3) title=i ? "Channels per routing address" : "Influence shared by both groups";
         if (c.pass==4) title=i ? "Wide   /   half learning rate" : "Wide   /   original learning rate";
+        if (c.pass==5) title=i ? "Local motion cancellation" : "Channel speed";
         label(left,int(.042f*h),0,accent,"QWEN2.5  /  "+std::to_string(donor)+"B TO 0.5B    /    "+mode+"    /    "+target);
         label(left,int(.094f*h),1,white,title);
         if (c.atlas) {
@@ -199,11 +210,55 @@ void labelDebug(const Options& o,Camera c,int donor,bool agreement,std::vector<u
                 label(start+int(.044f*panel),int(h*(.186f+.714f*(j+.46f)/lines)),0,muted,
                       (row<10 ? "0" : "")+std::to_string(row),true);
             }
+        } else if (c.pass==5) {
+            std::ostringstream text;
+            int frame=int(std::round(c.time*8));
+            if (i) text<<"FRAME "<<frame<<"/8    +"<<c.gains<<"    -"<<c.losses<<"    "<<c.matches<<" MATCHES";
+            else text<<"WIDE "<<std::fixed<<std::setprecision(1)<<100*c.time<<"%    /    "<<block
+                     <<"    /    "<<(o.projection<0?"ALL PROJECTIONS":projections[o.projection]);
+            label(left,int(.148f*h),0,muted,text.str());
         } else label(left,int(.148f*h),0,muted,block+"    /    "+(o.projection<0?"ALL PROJECTIONS":projections[o.projection]));
+        if (c.pass==5 && !c.atlas) {
+            // Use actual samples for the graph. Only the time cursor moves
+            // continuously. A common y range keeps both donors comparable.
+            int l=left,r=start+int(.946f*panel),base=int(.855f*h);
+            auto segment=[&](int x,int y,int x1,int y1,COLORREF color,int thickness) {
+                HPEN pen=CreatePen(PS_SOLID,thickness,color);
+                auto prev=SelectObject(dc,pen);
+                MoveToEx(dc,x,y,nullptr); LineTo(dc,x1,y1);
+                SelectObject(dc,prev); DeleteObject(pen);
+            };
+            int play=l+int((r-l)*c.time);
+            auto pos=[&](int j){return l+(r-l)*j/8;};
+            if (!i) {
+                label(l,int(.786f*h),0,muted,"WEIGHT MIX     /     NARROW TO WIDE");
+                segment(l,base,r,base,RGB(53,79,107),3);
+                segment(l,base,play,base,accent,3);
+                for (int j=0;j<=8;++j) {
+                    int x=pos(j);
+                    segment(x,base-5,x,base+6,white,2);
+                    if (j%2==0) label(x,int(.9f*h),0,muted,std::to_string(j*100/8)+"%",true);
+                }
+                segment(play,base-11,play,base+12,RGB(255,220,124),5);
+            } else {
+                int delta=int(c.matches)-int(scores[0][0]);
+                label(l,int(.786f*h),0,muted,"MATCHES VS NARROW    /    "+std::string(delta>=0?"+":"")+std::to_string(delta));
+                auto sy=[&](int j){return base-int((int(scores[j][0])-int(scores[0][0]))*h/5800.f);};
+                segment(l,base,r,base,RGB(77,98,126),1);
+                segment(play,int(.803f*h),play,int(.908f*h),RGB(156,137,96),2);
+                for (int j=0;j<=8;++j) {
+                    int x=pos(j),y=sy(j);
+                    if (j) segment(pos(j-1),sy(j-1),x,y,accent,2);
+                    bool active=j==int(std::round(c.time*8));
+                    segment(x,y-1,x,y+2,active?RGB(255,220,124):white,active?10:5);
+                }
+            }
+        }
         std::ostringstream scale;
         scale<<std::setprecision(3);
         if (c.pass==1 || c.pass==4) scale<<"0 - "<<8.f/o.exposure<<"% L2";
         else if (c.pass==3 && i) scale<<"30 - 36";
+        else if (c.pass==5) scale<<(i?"0 - 100%":"0 - P95");
         else scale<<"0 - "<<240.f/o.exposure<<" micro-nats";
         label(start+int(.374f*panel),int(.953f*h),0,muted,scale.str()+"    /    "+axis);
     }
